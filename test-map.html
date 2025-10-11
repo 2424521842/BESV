@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地图测试</title>
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: 'fbf4ed385562685efe71de04e4357c1d'
+        };
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=fbf4ed385562685efe71de04e4357c1d"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        #map-container {
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="map-container"></div>
+
+    <script>
+        console.log('AMap对象:', typeof AMap);
+
+        try {
+            const map = new AMap.Map('map-container', {
+                zoom: 16,
+                center: [120.153576, 30.287459],
+                viewMode: '2D',
+                mapStyle: 'amap://styles/dark',
+                features: ['bg', 'road', 'building']
+            });
+
+            console.log('✅ 地图创建成功', map);
+
+            // 添加标记
+            const marker = new AMap.Marker({
+                position: [120.153576, 30.287459],
+                map: map
+            });
+
+            console.log('✅ 标记创建成功', marker);
+        } catch (error) {
+            console.error('❌ 地图创建失败:', error);
+        }
+    </script>
+</body>
+</html>

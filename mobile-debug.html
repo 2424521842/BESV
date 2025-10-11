@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>移动端地图调试</title>
+    <script type="text/javascript">
+        window._AMapSecurityConfig = {
+            securityJsCode: 'fbf4ed385562685efe71de04e4357c1d'
+        };
+    </script>
+    <script src="https://webapi.amap.com/maps?v=2.0&key=fbf4ed385562685efe71de04e4357c1d"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #000;
+            color: #fff;
+        }
+        #info {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.9);
+            padding: 15px;
+            font-size: 12px;
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        #map-container {
+            position: fixed;
+            top: 200px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        .log {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+        .error { color: #ff4444; }
+        .success { color: #44ff44; }
+        .warning { color: #ffaa44; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <div class="log">📱 移动端地图调试工具</div>
+        <div class="log">🔄 加载中...</div>
+    </div>
+    <div id="map-container"></div>
+
+    <script>
+        const infoDiv = document.getElementById('info');
+
+        function log(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'log ' + type;
+            div.textContent = msg;
+            infoDiv.appendChild(div);
+            console.log(msg);
+        }
+
+        // 检测环境
+        log(`🌐 User Agent: ${navigator.userAgent.substring(0, 50)}...`);
+        log(`📱 屏幕: ${window.innerWidth}x${window.innerHeight}`);
+        log(`🔧 AMap版本: ${typeof AMap !== 'undefined' ? 'v2.0已加载' : '未加载'}`,
+            typeof AMap !== 'undefined' ? 'success' : 'error');
+
+        // 检测GPS
+        if (navigator.geolocation) {
+            log('✅ 设备支持GPS定位', 'success');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lng = position.coords.longitude.toFixed(6);
+                    log(`📍 GPS位置: ${lat}, ${lng}`, 'success');
+
+                    // 创建地图
+                    initMap([lng, lat]);
+                },
+                (error) => {
+                    log(`❌ GPS错误: ${error.message}`, 'error');
+                    log(`使用默认位置创建地图`, 'warning');
+                    initMap([120.153576, 30.287459]);
+                }
+            );
+        } else {
+            log('❌ 设备不支持GPS', 'error');
+            initMap([120.153576, 30.287459]);
+        }
+
+        function initMap(center) {
+            try {
+                log(`🗺️ 创建地图，中心点: [${center[0]}, ${center[1]}]`);
+
+                const map = new AMap.Map('map-container', {
+                    zoom: 16,
+                    center: center,
+                    viewMode: '2D',
+                    mapStyle: 'amap://styles/dark',
+                    features: ['bg', 'road', 'building']
+                });
+
+                log('✅ 地图创建成功！', 'success');
+
+                // 添加标记
+                const marker = new AMap.Marker({
+                    position: center,
+                    map: map
+                });
+
+                log('✅ 标记添加成功', 'success');
+
+                // 地图加载完成
+                map.on('complete', () => {
+                    log('✅ 地图瓦片加载完成', 'success');
+                });
+
+            } catch (error) {
+                log(`❌ 地图创建失败: ${error.message}`, 'error');
+                log(`❌ 错误堆栈: ${error.stack}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

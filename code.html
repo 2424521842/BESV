@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link as="style" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Orbitron:wght@700;900&amp;family=Roboto+Mono:wght@400;500;700" onload="this.rel='stylesheet'" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<title>Stitch Design</title>
+<link href="data:image/x-icon;base64," rel="icon" type="image/x-icon"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ff3b30",
+                        "background-light": "#1c1c1e",
+                        "background-dark": "#0d0d0d",
+                        "accent": "#ffcc00",
+                    },
+                    fontFamily: {
+                        "display": ["Orbitron", "sans-serif"],
+                        "body": ["Roboto Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    boxShadow: {
+                        'hardcore': '0 0 15px rgba(255, 59, 48, 0.5), inset 0 0 5px rgba(255, 59, 48, 0.3)',
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+        .bg-grid {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-dark font-body bg-grid">
+<div class="relative flex h-auto min-h-screen w-full flex-col justify-between group/design-root overflow-x-hidden text-white">
+<div class="flex-grow">
+<header class="flex items-center p-4 pb-2 justify-between border-b-2 border-primary/50">
+<button class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-primary border border-primary/50 hover:bg-primary hover:text-white transition-colors duration-300">
+<svg fill="currentColor" height="24px" viewBox="0 0 256 256" width="24px" xmlns="http://www.w3.org/2000/svg">
+<path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path>
+</svg>
+</button>
+<h1 class="text-xl font-display font-bold uppercase tracking-widest flex-1 text-center pr-10 text-shadow-hardcore">Ride in Progress</h1>
+</header>
+<div class="px-4 py-3">
+<div class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg object-cover border-2 border-primary/30 shadow-hardcore" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAHkNaAHjse2FODmiQjXQ6eY43N1JU4dFBZKfpRH00KxAp3fHuoC86nXFt98h0Yo-SkBb1G-6te3K835w2ZuCVqUUQTCmQCCDoxt7bQewRDlAg0U9_MDN-kJqBmBgq-z_c6wzRuPX3zAF0yFduktAjcqylVQwrrF7yqRxf8sVbKD-x2bjR8Rygp36UUTxprWJcSiFY2JhNiawwjYPtw6pRXDffrscSWqT6fpOYM-VqeezSvkc8kXz8ccGrEjm2TnT7H9ou6XvSJVGtM");'></div>
+</div>
+<div class="grid grid-cols-2 gap-4 p-4">
+<div class="flex flex-col gap-1.5 rounded-md bg-white/5 p-4 border border-white/10 backdrop-blur-sm transform hover:scale-105 transition-transform duration-300" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+<p class="text-sm font-medium text-white/60 font-body uppercase">Speed</p>
+<p class="text-4xl font-display font-bold tracking-tighter text-accent">18.5 <span class="text-lg font-body text-white/80">mph</span></p>
+</div>
+<div class="flex flex-col gap-1.5 rounded-md bg-white/5 p-4 border border-white/10 backdrop-blur-sm transform hover:scale-105 transition-transform duration-300" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+<p class="text-sm font-medium text-white/60 font-body uppercase">Distance</p>
+<p class="text-4xl font-display font-bold tracking-tighter text-accent">12.3 <span class="text-lg font-body text-white/80">mi</span></p>
+</div>
+<div class="flex flex-col gap-1.5 rounded-md bg-white/5 p-4 border border-white/10 backdrop-blur-sm transform hover:scale-105 transition-transform duration-300" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+<p class="text-sm font-medium text-white/60 font-body uppercase">Battery</p>
+<p class="text-4xl font-display font-bold tracking-tighter text-accent">75<span class="text-lg font-body text-white/80">%</span></p>
+</div>
+<div class="flex flex-col gap-1.5 rounded-md bg-white/5 p-4 border border-white/10 backdrop-blur-sm transform hover:scale-105 transition-transform duration-300" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+<p class="text-sm font-medium text-white/60 font-body uppercase">Time</p>
+<p class="text-4xl font-display font-bold tracking-tighter text-accent">1:15:20</p>
+</div>
+</div>
+</div>
+<footer class="sticky bottom-0">
+<nav class="flex justify-around border-t-2 border-primary/50 bg-background-dark/80 backdrop-blur-lg px-4 pt-3 pb-6">
+<a class="flex flex-col items-center justify-end gap-1.5 text-primary" href="#">
+<div class="flex h-8 items-center justify-center">
+<svg fill="currentColor" height="28px" viewBox="0 0 256 256" width="28px" xmlns="http://www.w3.org/2000/svg">
+<path d="M54.46,164.71,82.33,126.5a48,48,0,1,1-12.92-9.44L41.54,155.29a8,8,0,1,0,12.92,9.42ZM208,112a47.81,47.81,0,0,0-16.93,3.09L214.91,156A8,8,0,1,1,201.09,164l-23.83-40.86A48,48,0,1,0,208,112ZM165.93,72H192a8,8,0,0,1,8,8,8,8,0,0,0,16,0,24,24,0,0,0-24-24H152a8,8,0,0,0-6.91,12l11.65,20H99.26L82.91,60A8,8,0,0,0,76,56H48a8,8,0,0,0,0,16H71.41L85.12,95.51,69.41,117.06a47.87,47.87,0,0,1,12.92,9.44l11.59-15.9L125.09,164A8,8,0,1,0,138.91,156l-30.32-52h57.48l11.19,19.17a48.11,48.11,0,0,1,13.81-8.08Z"></path>
+</svg>
+</div>
+<p class="text-xs font-body font-bold uppercase tracking-wider">Cycling</p>
+</a>
+<a class="flex flex-col items-center justify-end gap-1.5 text-white/50 hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center">
+<svg fill="currentColor" height="28px" viewBox="0 0 256 256" width="28px" xmlns="http://www.w3.org/2000/svg">
+<path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"></path>
+</svg>
+</div>
+<p class="text-xs font-body font-bold uppercase tracking-wider">History</p>
+</a>
+<a class="flex flex-col items-center justify-end gap-1.5 text-white/50 hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center">
+<svg fill="currentColor" height="28px" viewBox="0 0 256 256" width="28px" xmlns="http://www.w3.org/2000/svg">
+<path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"></path>
+</svg>
+</div>
+<p class="text-xs font-body font-bold uppercase tracking-wider">Community</p>
+</a>
+<a class="flex flex-col items-center justify-end gap-1.5 text-white/50 hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center">
+<svg fill="currentColor" height="28px" viewBox="0 0 256 256" width="28px" xmlns="http://www.w3.org/2000/svg">
+<path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z"></path>
+</svg>
+</div>
+<p class="text-xs font-body font-bold uppercase tracking-wider">Equipment</p>
+</a>
+<a class="flex flex-col items-center justify-end gap-1.5 text-white/50 hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center">
+<svg fill="currentColor" height="28px" viewBox="0 0 256 256" width="28px" xmlns="http://www.w3.org/2000/svg">
+<path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path>
+</svg>
+</div>
+<p class="text-xs font-body font-bold uppercase tracking-wider">My</p>
+</a>
+</nav>
+</footer>
+</div>
+
+</body></html>

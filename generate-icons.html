@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>生成PWA图标</title>
+</head>
+<body>
+    <h2>PWA图标生成器</h2>
+    <p>点击按钮生成并下载图标</p>
+    <button onclick="generateIcon(72)">生成 72x72 图标</button>
+    <button onclick="generateIcon(192)">生成 192x192 图标</button>
+    <button onclick="generateIcon(512)">生成 512x512 图标</button>
+    <br><br>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        function generateIcon(size) {
+            const canvas = document.getElementById('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // 绘制背景（使用主题颜色）
+            ctx.fillStyle = '#FF4D00';
+            ctx.fillRect(0, 0, size, size);
+
+            // 加载并绘制logo
+            const img = new Image();
+            img.onload = function() {
+                // 计算logo尺寸（留出边距）
+                const padding = size * 0.15;
+                const logoSize = size - (padding * 2);
+
+                // 居中绘制logo
+                ctx.drawImage(img, padding, padding, logoSize, logoSize);
+
+                // 下载图标
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `icon-${size}.png`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                });
+            };
+            img.src = 'images/besv-logo.png';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>骑行助手</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 启动页 -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="images/besv-logo.png" alt="BESV Logo" class="besv-logo-img">
+                <p class="brand-tagline">智能骑行 · 畅享生活</p>
+            </div>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录界面 -->
+    <div id="loginScreen" class="login-screen hidden">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">
+                    <div class="login-logo-circle">
+                        <span class="login-logo-icon">🚴</span>
+                    </div>
+                    <h1 class="login-brand">BESV</h1>
+                    <h2 class="login-title">欢迎回来</h2>
+                    <p class="login-subtitle">登录开始您的骑行之旅</p>
+                </div>
+            </div>
+
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">📱</span>
+                        <span>手机号</span>
+                    </label>
+                    <input type="tel" class="form-input login-input" id="phoneInput" placeholder="请输入手机号" maxlength="11" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">🔒</span>
+                        <span>密码</span>
+                    </label>
+                    <input type="password" class="form-input login-input" id="passwordInput" placeholder="请输入密码" required>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="rememberMe">
+                        <span class="checkbox-custom"></span>
+                        <span>记住我</span>
+                    </label>
+                    <a href="#" class="link-text">忘记密码?</a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <span>登录</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+
+                <div class="divider">
+                    <span>或</span>
+                </div>
+
+                <button type="button" class="btn-register" id="registerBtn">
+                    <span>注册新账号</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p class="footer-text">登录即表示同意 <a href="#" class="link-text">用户协议</a> 和 <a href="#" class="link-text">隐私政策</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 骑行中全屏页面 -->
+    <div id="ridingScreen" class="riding-screen hidden">
+        <!-- 顶部状态栏 -->
+        <div class="riding-header">
+            <button class="riding-back-btn" id="ridingBackBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <div class="riding-gps-status">
+                <div class="gps-bars">
+                    <div class="gps-bar"></div>
+                    <div class="gps-bar"></div>
+                    <div class="gps-bar"></div>
+                </div>
+                <span class="gps-text">GPS</span>
+            </div>
+            <div class="riding-header-actions">
+                <button class="riding-icon-btn" id="ridingBikeBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.5 5.5C16.61 5.5 17.5 4.61 17.5 3.5S16.61 1.5 15.5 1.5 13.5 2.39 13.5 3.5 14.39 5.5 15.5 5.5M5 12C2.24 12 0 14.24 0 17S2.24 22 5 22 10 19.76 10 17 7.76 12 5 12M5 20C3.35 20 2 18.65 2 17S3.35 14 5 14 8 15.35 8 17 6.65 20 5 20M14.8 10H19V12H16L13.8 16.68L11.41 15.63L13.12 12.43L10.8 10.55L7.5 13.5V10.5L10.8 7.82L14.6 10.65L16.84 6.5H20V8.5H18.03L14.8 10M19 12C16.24 12 14 14.24 14 17S16.24 22 19 22 24 19.76 24 17 21.76 12 19 12M19 20C17.35 20 16 18.65 16 17S17.35 14 19 14 22 15.35 22 17 20.65 20 19 20Z"/>
+                    </svg>
+                </button>
+                <button class="riding-icon-btn" id="ridingSettingsBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 地图区域 -->
+        <div class="riding-map-container">
+            <div class="riding-map-placeholder">
+                <div class="map-center-marker">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="20" fill="#FF4D00" opacity="0.2"/>
+                        <circle cx="24" cy="24" r="12" fill="#FF4D00"/>
+                        <path d="M24 14L28 22H20L24 14Z" fill="white"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 重新定位按钮 -->
+            <button class="riding-relocate-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 骑行数据面板 -->
+        <div class="riding-data-panel">
+            <!-- 心率/速度/踏频 -->
+            <div class="riding-metrics-row">
+                <div class="riding-metric">
+                    <div class="riding-metric-value">--</div>
+                    <div class="riding-metric-label">心率 (bpm)</div>
+                </div>
+                <div class="riding-metric primary">
+                    <div class="riding-metric-value" id="ridingSpeed">0.0</div>
+                    <div class="riding-metric-label">速度 (km/h)</div>
+                </div>
+                <div class="riding-metric">
+                    <div class="riding-metric-value">--</div>
+                    <div class="riding-metric-label">踏频 (rpm)</div>
+                </div>
+            </div>
+
+            <!-- 平均速度/时间/距离 -->
+            <div class="riding-stats-row">
+                <div class="riding-stat">
+                    <div class="riding-stat-value" id="ridingAvgSpeed">0.0</div>
+                    <div class="riding-stat-label">平均速度 (km/h)</div>
+                </div>
+                <div class="riding-stat">
+                    <div class="riding-stat-value" id="ridingDuration">00:00:04</div>
+                    <div class="riding-stat-label">运动时长</div>
+                </div>
+                <div class="riding-stat">
+                    <div class="riding-stat-value" id="ridingDistance">0.00</div>
+                    <div class="riding-stat-label">距离 (km)</div>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="riding-controls">
+                <button class="riding-control-btn secondary" id="ridingLockBtn">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/>
+                    </svg>
+                </button>
+
+                <!-- 暂停/继续/结束按钮组 -->
+                <button class="riding-control-btn primary" id="ridingPauseBtn">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="white">
+                        <path d="M14,19H18V5H14M6,19H10V5H6V19Z"/>
+                    </svg>
+                </button>
+
+                <!-- 结束按钮（长按） -->
+                <button class="riding-control-btn primary stop-btn hidden" id="ridingStopBtn">
+                    <svg class="stop-btn-progress" width="80" height="80" viewBox="0 0 80 80">
+                        <circle class="progress-bg" cx="40" cy="40" r="36" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+                        <circle class="progress-fill" cx="40" cy="40" r="36" fill="none" stroke="white" stroke-width="4" stroke-dasharray="226.195" stroke-dashoffset="226.195"/>
+                    </svg>
+                    <svg class="stop-btn-icon" width="40" height="40" viewBox="0 0 24 24" fill="white">
+                        <path d="M6,6H18V18H6V6Z"/>
+                    </svg>
+                </button>
+
+                <!-- 继续按钮 -->
+                <button class="riding-control-btn primary continue-btn hidden" id="ridingContinueBtn">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="white">
+                        <path d="M8,5.14V19.14L19,12.14L8,5.14Z"/>
+                    </svg>
+                </button>
+
+                <button class="riding-control-btn secondary" id="ridingCameraBtn">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-content hidden" id="mainContent">
+        <!-- 骑行页面 -->
+        <div id="ridePage" class="page-content">
+            <!-- 地图区域 -->
+            <section class="map-container" id="mapContainer">
+                <div class="map-placeholder">
+                    <p>地图加载中...</p>
+                </div>
+            </section>
+
+            <!-- 电池状态指示器 (BESV特色) -->
+            <div class="battery-indicator">
+                <div class="battery-icon">🔋</div>
+                <div class="battery-info">
+                    <div class="battery-level" id="batteryLevel">85%</div>
+                    <div class="battery-status">预计续航 45km</div>
+                    <div class="battery-bar">
+                        <div class="battery-bar-fill" id="batteryBarFill" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 助力模式选择 (BESV特色) -->
+            <div class="assist-mode-panel">
+                <div class="data-label" style="margin-bottom: 12px; display: block;">助力模式</div>
+                <div class="assist-modes">
+                    <button class="assist-mode-btn" data-mode="eco">
+                        <div class="mode-name">省电</div>
+                        <div class="mode-desc">ECO</div>
+                    </button>
+                    <button class="assist-mode-btn active" data-mode="normal">
+                        <div class="mode-name">标准</div>
+                        <div class="mode-desc">NORMAL</div>
+                    </button>
+                    <button class="assist-mode-btn" data-mode="sport">
+                        <div class="mode-name">运动</div>
+                        <div class="mode-desc">SPORT</div>
+                    </button>
+                    <button class="assist-mode-btn" data-mode="turbo">
+                        <div class="mode-name">极速</div>
+                        <div class="mode-desc">TURBO</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 骑行数据面板 -->
+            <section class="data-panel">
+                <div class="data-card">
+                    <div class="data-item primary">
+                        <span class="data-label">速度</span>
+                        <span class="data-value" id="speed">0.0</span>
+                        <span class="data-unit">km/h</span>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="data-card small">
+                        <div class="data-item">
+                            <span class="data-label">距离</span>
+                            <span class="data-value" id="distance">0.00</span>
+                            <span class="data-unit">km</span>
+                        </div>
+                    </div>
+
+                    <div class="data-card small">
+                        <div class="data-item">
+                            <span class="data-label">时间</span>
+                            <span class="data-value" id="duration">00:00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="data-card small">
+                        <div class="data-item">
+                            <span class="data-label">卡路里</span>
+                            <span class="data-value" id="calories">0</span>
+                            <span class="data-unit">kcal</span>
+                        </div>
+                    </div>
+
+                    <div class="data-card small">
+                        <div class="data-item">
+                            <span class="data-label">平均速度</span>
+                            <span class="data-value" id="avgSpeed">0.0</span>
+                            <span class="data-unit">km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 控制按钮 -->
+            <section class="control-panel">
+                <button class="btn-control btn-start" id="startBtn">
+                    <span class="btn-icon-large">▶</span>
+                    <span class="btn-text">开始骑行</span>
+                </button>
+                <button class="btn-control btn-pause hidden" id="pauseBtn">
+                    <span class="btn-icon-large">⏸</span>
+                    <span class="btn-text">暂停</span>
+                </button>
+                <button class="btn-control btn-stop hidden" id="stopBtn">
+                    <span class="btn-icon-large">⏹</span>
+                    <span class="btn-text">结束</span>
+                </button>
+            </section>
+        </div>
+
+        <!-- 历史页面 -->
+        <div id="historyPage" class="page-content hidden">
+            <!-- 统计卡片 -->
+            <div class="stats-card">
+                <div class="stats-header">
+                    <div class="stats-title">本月统计</div>
+                    <div class="stats-period">2025年10月</div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalDistance">0</div>
+                        <div class="stat-label">总里程 (km)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalRides">0</div>
+                        <div class="stat-label">骑行次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTime">0h</div>
+                        <div class="stat-label">骑行时长</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 挑战任务 -->
+            <div class="challenges-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">每日挑战</h2>
+                </div>
+                <div class="challenge-card">
+                    <div class="challenge-header">
+                        <div class="challenge-title">🚴 今日骑行目标</div>
+                        <div class="challenge-reward">🏆 +50</div>
+                    </div>
+                    <div class="challenge-progress-bar">
+                        <div class="challenge-progress-fill" id="dailyProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="challenge-text">骑行 <span id="dailyDistanceProgress">0</span> / 10 km</div>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header">
+                        <div class="challenge-title">⏱️ 连续骑行</div>
+                        <div class="challenge-reward">🏆 +100</div>
+                    </div>
+                    <div class="challenge-progress-bar">
+                        <div class="challenge-progress-fill" style="width: 42%"></div>
+                    </div>
+                    <div class="challenge-text">连续骑行 30 分钟 (当前: 12分钟)</div>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header">
+                        <div class="challenge-title">⚡ 省电达人</div>
+                        <div class="challenge-reward">🏆 +75</div>
+                    </div>
+                    <div class="challenge-progress-bar">
+                        <div class="challenge-progress-fill" style="width: 60%"></div>
+                    </div>
+                    <div class="challenge-text">使用ECO模式骑行 5km (当前: 3km)</div>
+                </div>
+            </div>
+
+            <!-- 成就系统 -->
+            <div class="achievements-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">成就勋章</h2>
+                    <span class="achievements-count" id="achievementCount">0/12 已解锁</span>
+                </div>
+                <div class="achievements-grid" id="achievementsGrid">
+                    <!-- 成就将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 设备页面 -->
+        <div id="devicePage" class="page-content hidden">
+            <!-- 已连接设备 -->
+            <div class="device-connected-section" id="deviceConnectedSection">
+                <div class="device-status-card">
+                    <div class="device-status-header">
+                        <div class="device-status-icon">✓</div>
+                        <div class="device-status-info">
+                            <div class="device-status-title">已连接设备</div>
+                            <div class="device-status-name" id="connectedDeviceName">BESV TRS1 AM</div>
+                        </div>
+                        <button class="btn-disconnect" id="disconnectBtn">断开</button>
+                    </div>
+                    <div class="device-info-grid">
+                        <div class="device-info-item">
+                            <div class="device-info-label">型号</div>
+                            <div class="device-info-value" id="deviceModel">TRS1 AM</div>
+                        </div>
+                        <div class="device-info-item">
+                            <div class="device-info-label">电池</div>
+                            <div class="device-info-value" id="deviceBattery">85%</div>
+                        </div>
+                        <div class="device-info-item">
+                            <div class="device-info-label">固件版本</div>
+                            <div class="device-info-value">v2.4.1</div>
+                        </div>
+                        <div class="device-info-item">
+                            <div class="device-info-label">信号强度</div>
+                            <div class="device-info-value">强</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 未连接状态 -->
+            <div class="device-empty-section hidden" id="deviceEmptySection">
+                <!-- 车型选择 -->
+                <div id="bikeSelection" class="bike-selection">
+                    <h4 class="section-title">选择您的BESV车型</h4>
+                    <div class="bike-models-grid" id="bikeModelsGrid">
+                        <!-- 车型卡片将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 蓝牙扫描界面 -->
+                <div id="bluetoothScan" class="bluetooth-scan hidden">
+                    <div class="scan-animation">
+                        <div class="scan-radar"></div>
+                        <div class="scan-icon">📡</div>
+                    </div>
+                    <div class="scan-text">正在搜索设备...</div>
+                    <div class="scan-devices" id="scanDevices">
+                        <!-- 搜索到的设备将显示在这里 -->
+                    </div>
+                    <button class="btn-back-to-models" id="backToModelsBtn">返回车型选择</button>
+                </div>
+
+                <!-- 配对进度 -->
+                <div id="pairingProgress" class="pairing-progress hidden">
+                    <div class="pairing-icon">🔗</div>
+                    <div class="pairing-text">正在配对...</div>
+                    <div class="pairing-bar">
+                        <div class="pairing-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BESV车型介绍 -->
+            <div class="device-models-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">BESV 车型</h2>
+                </div>
+                <div class="bike-models-showcase">
+                    <div class="bike-showcase-card">
+                        <div class="bike-showcase-image">🚴</div>
+                        <div class="bike-showcase-name">TRS1 AM</div>
+                        <div class="bike-showcase-type">全地形山地车</div>
+                        <div class="bike-showcase-desc">适合越野和山地骑行</div>
+                    </div>
+                    <div class="bike-showcase-card">
+                        <div class="bike-showcase-image">🚴‍♂️</div>
+                        <div class="bike-showcase-name">JR1</div>
+                        <div class="bike-showcase-type">城市通勤车</div>
+                        <div class="bike-showcase-desc">轻便舒适的日常通勤选择</div>
+                    </div>
+                    <div class="bike-showcase-card">
+                        <div class="bike-showcase-image">🚴‍♀️</div>
+                        <div class="bike-showcase-name">PS1</div>
+                        <div class="bike-showcase-type">折叠电动车</div>
+                        <div class="bike-showcase-desc">便携可折叠,适合多种场景</div>
+                    </div>
+                    <div class="bike-showcase-card">
+                        <div class="bike-showcase-image">⚡</div>
+                        <div class="bike-showcase-name">LX1</div>
+                        <div class="bike-showcase-type">智能电动车</div>
+                        <div class="bike-showcase-desc">高性能智能骑行体验</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设备历史 -->
+            <div class="device-history-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">连接历史</h2>
+                </div>
+                <div id="deviceHistoryList" class="device-history-list">
+                    <!-- 历史记录将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 社区页面 -->
+        <div id="communityPage" class="page-content hidden">
+            <!-- 社区顶部标签 -->
+            <div class="community-tabs">
+                <button class="community-tab active" data-tab="feed">动态</button>
+                <button class="community-tab" data-tab="routes">路线</button>
+                <button class="community-tab" data-tab="teams">找队友</button>
+            </div>
+
+            <!-- 发布按钮 -->
+            <button class="btn-fab" id="fabBtn">
+                <span style="font-size: 28px;">+</span>
+            </button>
+
+            <!-- 动态内容区 -->
+            <div id="feedTab" class="community-tab-content">
+                <div id="postsList" class="posts-list">
+                    <!-- 帖子将通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 线路内容区 -->
+            <div id="routesTab" class="community-tab-content hidden">
+                <div id="routesList" class="routes-list">
+                    <!-- 线路将通过JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 找队友内容区 -->
+            <div id="teamsTab" class="community-tab-content hidden">
+                <div id="teamsList" class="teams-list">
+                    <!-- 队友招募将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人中心页面 -->
+        <div id="profilePage" class="page-content hidden">
+            <!-- 设置按钮 -->
+            <button class="profile-settings-btn" id="profileSettingsBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                </svg>
+            </button>
+
+            <!-- 用户信息卡片 -->
+            <div class="profile-header">
+                <div class="profile-avatar-container">
+                    <div class="profile-avatar" id="profileAvatar">
+                        <span id="profileAvatarText">👤</span>
+                    </div>
+                    <button class="btn-edit-avatar" id="editAvatarBtn">📷</button>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name-group">
+                        <h2 class="profile-name" id="profileName">骑行爱好者</h2>
+                        <button class="btn-edit-name" id="editNameBtn">✏️</button>
+                    </div>
+                    <div class="profile-stats-row">
+                        <div class="profile-stat-mini">
+                            <span class="stat-mini-value" id="profileTotalRides">0</span>
+                            <span class="stat-mini-label">骑行次数</span>
+                        </div>
+                        <div class="profile-stat-mini">
+                            <span class="stat-mini-value" id="profileTotalDistance">0</span>
+                            <span class="stat-mini-label">总里程(km)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 货币与商城 -->
+            <div class="coins-section">
+                <div class="coins-card">
+                    <div class="coins-icon">💎</div>
+                    <div class="coins-info">
+                        <div class="coins-label">骑行币</div>
+                        <div class="coins-value" id="userCoins">0</div>
+                    </div>
+                    <button class="btn-earn-coins" id="earnCoinsBtn">赚取</button>
+                </div>
+                <div class="shop-entrance">
+                    <button class="btn-shop" id="openShopBtn">
+                        <span class="shop-icon">🏪</span>
+                        <span>我的商城</span>
+                    </button>
+                    <button class="btn-sign-in" id="signInBtn">
+                        <span class="shop-icon">📅</span>
+                        <span>每日签到</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 排行榜 -->
+            <div class="leaderboard-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">本周排行榜</h2>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="rank-badge gold">1</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">骑行达人</div>
+                        <div style="font-size: 13px; color: var(--text-light);">168.5 km</div>
+                    </div>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="rank-badge silver">2</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">电动骑士</div>
+                        <div style="font-size: 13px; color: var(--text-light);">142.3 km</div>
+                    </div>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="rank-badge bronze">3</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">速度之星</div>
+                        <div style="font-size: 13px; color: var(--text-light);">128.7 km</div>
+                    </div>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="rank-badge normal">4</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">你</div>
+                        <div style="font-size: 13px; color: var(--text-light);">98.2 km</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置页面 -->
+        <div id="settingsPage" class="page-content hidden">
+            <!-- 设置顶部 -->
+            <div class="settings-top">
+                <button class="settings-back-btn" id="settingsBackBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/>
+                    </svg>
+                </button>
+                <h1 class="page-title">设置</h1>
+            </div>
+
+            <!-- 外观设置 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">外观</h2>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">🌙</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">深色模式</div>
+                        <div class="settings-theme-desc" id="settingsThemeStatus">已开启</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="settingsThemeToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 通知设置 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">通知</h2>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">🔔</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">推送通知</div>
+                        <div class="settings-theme-desc">接收应用通知</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="notificationToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">⏰</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">骑行提醒</div>
+                        <div class="settings-theme-desc">每日骑行任务提醒</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="rideReminderToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">💬</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">社区互动</div>
+                        <div class="settings-theme-desc">点赞、评论通知</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="socialToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 隐私设置 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">隐私</h2>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">📊</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">公开骑行数据</div>
+                        <div class="settings-theme-desc">他人可查看我的骑行记录</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="publicDataToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="settings-select-card">
+                    <div class="settings-theme-icon">👁️</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">动态可见性</div>
+                        <div class="settings-theme-desc">谁可以看我的动态</div>
+                    </div>
+                    <select class="settings-select" id="privacySelect">
+                        <option value="public">所有人</option>
+                        <option value="friends">好友</option>
+                        <option value="private">仅自己</option>
+                    </select>
+                </div>
+                <div class="settings-theme-card">
+                    <div class="settings-theme-icon">👤</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">允许陌生人关注</div>
+                        <div class="settings-theme-desc">任何人都可以关注我</div>
+                    </div>
+                    <label class="theme-toggle-switch">
+                        <input type="checkbox" id="allowFollowToggle" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 偏好设置 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">偏好</h2>
+                </div>
+                <div class="settings-select-card">
+                    <div class="settings-theme-icon">🌐</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">语言</div>
+                        <div class="settings-theme-desc">应用显示语言</div>
+                    </div>
+                    <select class="settings-select" id="languageSelect">
+                        <option value="zh">简体中文</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div class="settings-select-card">
+                    <div class="settings-theme-icon">📏</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">距离单位</div>
+                        <div class="settings-theme-desc">公里或英里</div>
+                    </div>
+                    <select class="settings-select" id="distanceUnitSelect">
+                        <option value="km">公里 (km)</option>
+                        <option value="mi">英里 (mi)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 关于 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">关于</h2>
+                </div>
+                <div class="settings-link-card">
+                    <div class="settings-theme-icon">ℹ️</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">当前版本</div>
+                        <div class="settings-theme-desc">v1.0.0</div>
+                    </div>
+                </div>
+                <button class="settings-link-card clickable" id="userAgreementBtn">
+                    <div class="settings-theme-icon">📄</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">用户协议</div>
+                    </div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
+                    </svg>
+                </button>
+                <button class="settings-link-card clickable" id="privacyPolicyBtn">
+                    <div class="settings-theme-icon">🔒</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">隐私政策</div>
+                    </div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
+                    </svg>
+                </button>
+                <button class="settings-link-card clickable" id="openSourceBtn">
+                    <div class="settings-theme-icon">⚖️</div>
+                    <div class="settings-theme-content">
+                        <div class="settings-theme-title">开源许可</div>
+                    </div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 账户设置 -->
+            <div class="settings-section">
+                <div class="achievements-header">
+                    <h2 class="achievements-title">账户</h2>
+                </div>
+                <button class="settings-logout-card" id="settingsLogoutBtn">
+                    <div class="settings-logout-icon">🚪</div>
+                    <div class="settings-logout-content">
+                        <div class="settings-logout-title">退出登录</div>
+                        <div class="settings-logout-desc">退出当前账户</div>
+                    </div>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17,7L15.59,8.41L18.17,11H8V13H18.17L15.59,15.58L17,17L22,12M4,5H12V3H4C2.89,3 2,3.89 2,5V19A2,2 0 0,0 4,21H12V19H4V5Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav hidden" id="bottomNav">
+        <button class="nav-item active" data-page="ride">
+            <span class="nav-icon">🚴</span>
+            <span class="nav-label">骑行</span>
+        </button>
+        <button class="nav-item" data-page="history">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">历史</span>
+        </button>
+        <button class="nav-item" data-page="community">
+            <span class="nav-icon">👥</span>
+            <span class="nav-label">社区</span>
+        </button>
+        <button class="nav-item" data-page="device">
+            <span class="nav-icon">🔌</span>
+            <span class="nav-label">设备</span>
+        </button>
+        <button class="nav-item" data-page="profile">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">我的</span>
+        </button>
+    </nav>
+
+    <!-- 发布弹窗 -->
+    <div id="postModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">发布内容</h3>
+                <button class="btn-close" id="closePostModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="post-type-selector">
+                    <button class="post-type-btn active" data-type="post">
+                        <span class="post-type-icon">✍️</span>
+                        <span>发帖</span>
+                    </button>
+                    <button class="post-type-btn" data-type="route">
+                        <span class="post-type-icon">🗺️</span>
+                        <span>分享线路</span>
+                    </button>
+                    <button class="post-type-btn" data-type="team">
+                        <span class="post-type-icon">👥</span>
+                        <span>招募队友</span>
+                    </button>
+                </div>
+
+                <form id="postForm" class="post-form">
+                    <div class="form-group">
+                        <textarea class="form-textarea" id="postContent" placeholder="分享你的骑行故事..." rows="6" required></textarea>
+                    </div>
+
+                    <div id="routeFields" class="route-fields hidden">
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="routeName" placeholder="线路名称">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="routeDistance" placeholder="距离（公里）">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="routeDifficulty" placeholder="难度（简单/中等/困难）">
+                        </div>
+                    </div>
+
+                    <div id="teamFields" class="team-fields hidden">
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="teamDate" placeholder="活动时间">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="teamLocation" placeholder="出发地点">
+                        </div>
+                        <div class="form-group">
+                            <input type="number" class="form-input" id="teamSize" placeholder="招募人数">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">发布</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 私聊窗口 -->
+    <div id="chatModal" class="modal hidden">
+        <div class="modal-content chat-modal">
+            <div class="modal-header">
+                <div class="chat-header-info">
+                    <div class="chat-user-avatar" id="chatUserAvatar">👤</div>
+                    <h3 class="modal-title" id="chatUserName">用户名</h3>
+                </div>
+                <button class="btn-close" id="closeChatModal">×</button>
+            </div>
+            <div class="modal-body chat-body">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 消息将通过JS动态生成 -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="输入消息...">
+                    <button class="btn-send" id="sendMessageBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商城窗口 -->
+    <div id="shopModal" class="modal hidden">
+        <div class="modal-content shop-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🏪 BESV商城</h3>
+                <div class="shop-user-coins">
+                    <span class="coins-icon-small">💎</span>
+                    <span id="shopCoinsDisplay">0</span>
+                </div>
+                <button class="btn-close" id="closeShopModal">×</button>
+            </div>
+
+            <!-- 分类标签 -->
+            <div class="shop-tabs">
+                <button class="shop-tab active" data-category="avatar">虚拟装扮</button>
+                <button class="shop-tab" data-category="product">BESV周边</button>
+                <button class="shop-tab" data-category="unlock">功能解锁</button>
+            </div>
+
+            <div class="modal-body shop-body">
+                <div class="shop-items-grid" id="shopItemsGrid">
+                    <!-- 商品将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 购买确认窗口 -->
+    <div id="purchaseModal" class="modal hidden">
+        <div class="modal-content purchase-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">确认购买</h3>
+                <button class="btn-close" id="closePurchaseModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="purchase-item-preview">
+                    <div class="purchase-icon" id="purchaseItemIcon">🎁</div>
+                    <h3 id="purchaseItemName">商品名称</h3>
+                    <p id="purchaseItemDesc">商品描述</p>
+                </div>
+                <div class="purchase-price">
+                    <span class="price-label">价格:</span>
+                    <span class="price-value">
+                        <span class="coins-icon-small">💎</span>
+                        <span id="purchaseItemPrice">0</span>
+                    </span>
+                </div>
+                <div class="purchase-balance">
+                    <span>当前余额: </span>
+                    <span class="coins-icon-small">💎</span>
+                    <span id="purchaseUserBalance">0</span>
+                </div>
+                <div class="purchase-actions">
+                    <button class="btn-cancel" id="cancelPurchaseBtn">取消</button>
+                    <button class="btn-confirm" id="confirmPurchaseBtn">确认购买</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 每日签到窗口 -->
+    <div id="signInModal" class="modal hidden">
+        <div class="modal-content sign-in-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">📅 每日签到</h3>
+                <button class="btn-close" id="closeSignInModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="sign-in-streak">
+                    <div class="streak-info">
+                        <span class="streak-label">连续签到</span>
+                        <span class="streak-value" id="streakDays">0</span>
+                        <span class="streak-unit">天</span>
+                    </div>
+                </div>
+                <div class="sign-in-calendar">
+                    <div class="calendar-day" data-day="1">
+                        <div class="day-number">1</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day" data-day="2">
+                        <div class="day-number">2</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day" data-day="3">
+                        <div class="day-number">3</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day" data-day="4">
+                        <div class="day-number">4</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day" data-day="5">
+                        <div class="day-number">5</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day" data-day="6">
+                        <div class="day-number">6</div>
+                        <div class="day-reward">+10💎</div>
+                    </div>
+                    <div class="calendar-day bonus-day" data-day="7">
+                        <div class="day-number">7</div>
+                        <div class="day-reward">+50💎</div>
+                        <div class="bonus-label">奖励</div>
+                    </div>
+                </div>
+                <button class="btn-sign-in" id="doSignInBtn">立即签到</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帖子详情窗口 -->
+    <div id="postDetailModal" class="modal hidden">
+        <div class="modal-content post-detail-modal">
+            <div class="modal-header">
+                <button class="btn-back" id="closePostDetailModal">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                    </svg>
+                    返回
+                </button>
+                <h3 class="modal-title">动态详情</h3>
+                <div style="width: 60px;"></div>
+            </div>
+            <div class="modal-body post-detail-body">
+                <!-- 帖子详情 -->
+                <div class="post-detail-content">
+                    <div class="post-detail-header">
+                        <div class="post-avatar" id="postDetailAvatar">👤</div>
+                        <div class="post-user-info">
+                            <div class="post-username" id="postDetailUsername">用户名</div>
+                            <div class="post-time" id="postDetailTime">时间</div>
+                        </div>
+                    </div>
+                    <div class="post-detail-text" id="postDetailText">帖子内容...</div>
+                    <div class="post-detail-actions">
+                        <button class="post-action-btn like-btn" id="postDetailLikeBtn">
+                            <span class="action-icon">👍</span>
+                            <span class="action-text" id="postDetailLikes">0</span>
+                        </button>
+                        <button class="post-action-btn comment-btn">
+                            <span class="action-icon">💬</span>
+                            <span class="action-text" id="postDetailCommentCount">0</span>
+                        </button>
+                        <button class="post-action-btn share-btn">
+                            <span class="action-icon">↗️</span>
+                            <span class="action-text">分享</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 评论区 -->
+                <div class="comments-section">
+                    <div class="comments-header">
+                        <h4 class="comments-title">全部评论</h4>
+                        <span class="comments-count" id="commentsCountText">0条</span>
+                    </div>
+                    <div class="comments-list" id="commentsList">
+                        <!-- 评论将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 评论输入框 -->
+                <div class="comment-input-section">
+                    <input type="text" class="comment-input" id="commentInput" placeholder="说点什么...">
+                    <button class="btn-send-comment" id="sendCommentBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 骑行总结页面 -->
+    <div id="ridingSummaryModal" class="modal hidden">
+        <div class="modal-content riding-summary-modal">
+            <div class="summary-header">
+                <div class="summary-achievement">
+                    <div class="achievement-icon">🎉</div>
+                    <h2 class="summary-title">骑行完成！</h2>
+                    <p class="summary-subtitle">又完成了一次精彩的骑行</p>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- 主要数据展示 -->
+                <div class="summary-main-stats">
+                    <div class="summary-stat-card primary">
+                        <div class="stat-icon">📍</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="summaryDistance">0.00</div>
+                            <div class="stat-label">总里程 (km)</div>
+                        </div>
+                    </div>
+                    <div class="summary-stat-card primary">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="summaryDuration">00:00:00</div>
+                            <div class="stat-label">骑行时长</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详细数据 -->
+                <div class="summary-detail-stats">
+                    <div class="summary-stat-item">
+                        <div class="stat-item-icon">⚡</div>
+                        <div class="stat-item-content">
+                            <div class="stat-item-label">平均速度</div>
+                            <div class="stat-item-value"><span id="summaryAvgSpeed">0.0</span> km/h</div>
+                        </div>
+                    </div>
+                    <div class="summary-stat-item">
+                        <div class="stat-item-icon">🚀</div>
+                        <div class="stat-item-content">
+                            <div class="stat-item-label">最高速度</div>
+                            <div class="stat-item-value"><span id="summaryMaxSpeed">0.0</span> km/h</div>
+                        </div>
+                    </div>
+                    <div class="summary-stat-item">
+                        <div class="stat-item-icon">🔥</div>
+                        <div class="stat-item-content">
+                            <div class="stat-item-label">消耗卡路里</div>
+                            <div class="stat-item-value"><span id="summaryCalories">0</span> kcal</div>
+                        </div>
+                    </div>
+                    <div class="summary-stat-item">
+                        <div class="stat-item-icon">🔋</div>
+                        <div class="stat-item-content">
+                            <div class="stat-item-label">助力模式</div>
+                            <div class="stat-item-value" id="summaryAssistMode">NORMAL</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成就提示 -->
+                <div class="summary-achievements" id="summaryAchievements">
+                    <!-- 动态生成 -->
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="summary-actions">
+                    <button class="btn-summary-action secondary" id="summaryShareBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"/>
+                        </svg>
+                        <span>分享</span>
+                    </button>
+                    <button class="btn-summary-action primary" id="summarySaveBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z"/>
+                        </svg>
+                        <span>保存记录</span>
+                    </button>
+                </div>
+
+                <button class="btn-summary-close" id="closeSummaryBtn">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js?v=4"></script>
+</body>
+</html>
