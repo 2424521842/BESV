@@ -3541,6 +3541,13 @@ const CommunityManager = {
             return { success: false, error: 'Not authenticated' };
         }
 
+        // 检查用户UID是否存在
+        if (!AppState.user?.uid) {
+            console.error('❌ 用户UID缺失，无法保存帖子', AppState.user);
+            ToastManager.error('用户信息异常，请重新登录', '发布失败');
+            return { success: false, error: 'User UID missing' };
+        }
+
         try {
             const { collection, doc, setDoc, Timestamp } = window.firebaseModules;
             const postRef = doc(collection(window.firebaseDB, 'community_posts'), post.id.toString());
@@ -3557,6 +3564,14 @@ const CommunityManager = {
             return { success: true, postId: post.id };
         } catch (error) {
             console.error('❌ 保存帖子失败:', error);
+            console.error('📝 调试信息:', {
+                postId: post.id,
+                userId: AppState.user?.uid,
+                isLoggedIn: AppState.isLoggedIn,
+                firebaseReady: !!window.firebaseDB,
+                errorCode: error.code,
+                errorMessage: error.message
+            });
             return { success: false, error: error.message };
         }
     },

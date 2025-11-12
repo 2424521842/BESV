@@ -1373,7 +1373,7 @@
         // Import Firebase modules
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
-        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, orderBy, limit, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, query, orderBy, limit, Timestamp, onSnapshot, updateDoc, arrayUnion, arrayRemove, where, startAfter, increment } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
         // Firebase configuration
         const firebaseConfig = {
@@ -1409,7 +1409,14 @@
             query,
             orderBy,
             limit,
-            Timestamp
+            Timestamp,
+            onSnapshot,
+            updateDoc,
+            arrayUnion,
+            arrayRemove,
+            where,
+            startAfter,
+            increment
         };
 
         console.log('✅ Firebase initialized successfully');
