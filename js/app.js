@@ -2871,6 +2871,10 @@ async function handleLogin(event) {
             };
             AppState.isLoggedIn = true;
 
+            // 保存完整用户信息到localStorage（包含uid）
+            localStorage.setItem('besvUser', JSON.stringify(AppState.user));
+            console.log('💾 用户信息已保存到localStorage，uid:', AppState.user.uid);
+
             // 如果选择记住我，保存到localStorage
             if (rememberMe) {
                 localStorage.setItem('besvRememberMe', 'true');
@@ -4204,9 +4208,25 @@ async function loadCommunityContent() {
     // 订阅帖子实时更新
     let postsFirstLoad = true;
     CommunityManager.subscribeToPostsRealtime((posts) => {
+        // 智能合并：保留本地5分钟内的新帖子（防止发帖后被实时监听清空）
+        const now = Date.now();
+        const localNewPosts = AppState.communityPosts.filter(p => {
+            const postAge = now - p.id;  // id是时间戳
+            return postAge < 5 * 60 * 1000 &&           // 5分钟内
+                   !posts.some(fp => fp.id === p.id);   // 且Firebase没有
+        });
+
         if (posts.length > 0) {
+            // 合并Firebase数据和本地新帖子（本地优先显示）
+            const mergedPosts = [...localNewPosts, ...posts];
+            AppState.communityPosts = mergedPosts;
+        } else if (localNewPosts.length > 0) {
+            // Firebase返回空，但保留本地新帖子
+            AppState.communityPosts = localNewPosts;
+        } else {
             AppState.communityPosts = posts;
         }
+
         // 首次加载时隐藏骨架屏
         if (postsFirstLoad) {
             hideLoadingSkeleton('posts');
@@ -5662,7 +5682,17 @@ function editUserName() {
             try {
                 const user = JSON.parse(savedUser);
                 user.name = newName.trim();
+
+                // 确保uid被保留（从AppState同步）
+                if (AppState.user?.uid && !user.uid) {
+                    user.uid = AppState.user.uid;
+                }
+
                 localStorage.setItem('besvUser', JSON.stringify(user));
+
+                // 同时更新AppState（保持一致）
+                AppState.user = user;
+                console.log('💾 用户名已更新，uid保留:', user.uid);
             } catch (e) {
                 console.error('保存用户名失败:', e);
             }
@@ -5703,7 +5733,17 @@ function editUserAvatar() {
             try {
                 const user = JSON.parse(savedUser);
                 user.avatar = newAvatar;
+
+                // 确保uid被保留（从AppState同步）
+                if (AppState.user?.uid && !user.uid) {
+                    user.uid = AppState.user.uid;
+                }
+
                 localStorage.setItem('besvUser', JSON.stringify(user));
+
+                // 同时更新AppState（保持一致）
+                AppState.user = user;
+                console.log('💾 用户头像已更新，uid保留:', user.uid);
             } catch (e) {
                 console.error('保存头像失败:', e);
             }
@@ -6157,6 +6197,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     avatar: user.profile?.avatar || '👤',
                     profile: user.profile
                 };
+
+                // 保存完整用户信息到localStorage（包含uid）
+                localStorage.setItem('besvUser', JSON.stringify(AppState.user));
+                console.log('💾 用户信息已保存到localStorage，uid:', AppState.user.uid);
 
                 // 如果启动页还在显示,则显示主应用
                 const splashScreen = document.getElementById('splashScreen');
