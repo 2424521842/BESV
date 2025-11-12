@@ -540,6 +540,42 @@
 
             <!-- 动态内容区 -->
             <div id="feedTab" class="community-tab-content">
+                <!-- 加载骨架屏 -->
+                <div id="postsLoadingSkeleton" class="loading-skeleton hidden">
+                    <div class="skeleton-post-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-avatar"></div>
+                            <div class="skeleton-user-info">
+                                <div class="skeleton-line skeleton-username"></div>
+                                <div class="skeleton-line skeleton-time"></div>
+                            </div>
+                        </div>
+                        <div class="skeleton-line skeleton-content-1"></div>
+                        <div class="skeleton-line skeleton-content-2"></div>
+                    </div>
+                    <div class="skeleton-post-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-avatar"></div>
+                            <div class="skeleton-user-info">
+                                <div class="skeleton-line skeleton-username"></div>
+                                <div class="skeleton-line skeleton-time"></div>
+                            </div>
+                        </div>
+                        <div class="skeleton-line skeleton-content-1"></div>
+                        <div class="skeleton-line skeleton-content-2"></div>
+                    </div>
+                    <div class="skeleton-post-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-avatar"></div>
+                            <div class="skeleton-user-info">
+                                <div class="skeleton-line skeleton-username"></div>
+                                <div class="skeleton-line skeleton-time"></div>
+                            </div>
+                        </div>
+                        <div class="skeleton-line skeleton-content-1"></div>
+                        <div class="skeleton-line skeleton-content-2"></div>
+                    </div>
+                </div>
                 <div id="postsList" class="posts-list">
                     <!-- 帖子将通过JS动态生成 -->
                 </div>
@@ -547,6 +583,21 @@
 
             <!-- 线路内容区 -->
             <div id="routesTab" class="community-tab-content hidden">
+                <!-- 加载骨架屏 -->
+                <div id="routesLoadingSkeleton" class="loading-skeleton hidden">
+                    <div class="skeleton-route-card">
+                        <div class="skeleton-line skeleton-route-title"></div>
+                        <div class="skeleton-line skeleton-route-info"></div>
+                    </div>
+                    <div class="skeleton-route-card">
+                        <div class="skeleton-line skeleton-route-title"></div>
+                        <div class="skeleton-line skeleton-route-info"></div>
+                    </div>
+                    <div class="skeleton-route-card">
+                        <div class="skeleton-line skeleton-route-title"></div>
+                        <div class="skeleton-line skeleton-route-info"></div>
+                    </div>
+                </div>
                 <div id="routesList" class="routes-list">
                     <!-- 线路将通过JS动态生成 -->
                 </div>
@@ -554,6 +605,21 @@
 
             <!-- 找队友内容区 -->
             <div id="teamsTab" class="community-tab-content hidden">
+                <!-- 加载骨架屏 -->
+                <div id="teamsLoadingSkeleton" class="loading-skeleton hidden">
+                    <div class="skeleton-team-card">
+                        <div class="skeleton-line skeleton-team-title"></div>
+                        <div class="skeleton-line skeleton-team-info"></div>
+                    </div>
+                    <div class="skeleton-team-card">
+                        <div class="skeleton-line skeleton-team-title"></div>
+                        <div class="skeleton-line skeleton-team-info"></div>
+                    </div>
+                    <div class="skeleton-team-card">
+                        <div class="skeleton-line skeleton-team-title"></div>
+                        <div class="skeleton-line skeleton-team-info"></div>
+                    </div>
+                </div>
                 <div id="teamsList" class="teams-list">
                     <!-- 队友招募将通过JS动态生成 -->
                 </div>
@@ -1381,7 +1447,7 @@
                         console.log('✅ 已登录，显示主应用');
                         loginScreen?.classList.add('hidden');
                         mainContent?.classList.remove('hidden');
-                        document.getElementById('bottomNav')?.classList.remove('hidden');
+                        // 底部导航栏将由 showMainApp() 函数统一管理
                     } else {
                         console.log('❌ 未登录，显示登录页面');
                         loginScreen?.classList.remove('hidden');
@@ -1429,6 +1495,9 @@
             console.log('✅ 启动页面修复脚本就绪');
         })();
     </script>
+
+    <!-- Toast通知容器 -->
+    <div id="toastContainer" class="toast-container"></div>
 
     <!-- Service Worker 注册 -->
     <script>

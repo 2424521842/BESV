@@ -28,6 +28,7 @@ const AppState = {
     // 用户状态
     isLoggedIn: false,
     user: null,
+    isOnline: true,
     // 社区数据
     communityPosts: [],
     communityRoutes: [],
@@ -190,6 +191,124 @@ const ACHIEVEMENTS = [
     { id: 'battery_saver', nameKey: 'achievement_energy_saver', icon: '🔋', descKey: 'achievement_energy_saver_desc', target: 1, type: 'battery_save', unlocked: false }
 ];
 
+// Toast通知管理器
+const ToastManager = {
+    container: null,
+    toasts: [],
+
+    init() {
+        this.container = document.getElementById('toastContainer');
+        if (!this.container) {
+            console.error('❌ Toast容器未找到');
+        }
+    },
+
+    show(options) {
+        const { type = 'info', title, message, duration = 3000 } = options;
+
+        if (!this.container) this.init();
+        if (!this.container) return;
+
+        // 创建Toast元素
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+
+        // 选择图标
+        const icons = {
+            success: '✅',
+            error: '❌',
+            warning: '⚠️',
+            info: 'ℹ️'
+        };
+
+        toast.innerHTML = `
+            <div class="toast-icon">${icons[type] || icons.info}</div>
+            <div class="toast-content">
+                ${title ? `<div class="toast-title">${title}</div>` : ''}
+                <div class="toast-message">${message}</div>
+            </div>
+            <div class="toast-close">×</div>
+        `;
+
+        // 添加到容器
+        this.container.appendChild(toast);
+        this.toasts.push(toast);
+
+        // 点击关闭
+        const closeBtn = toast.querySelector('.toast-close');
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.remove(toast);
+        });
+
+        // 点击Toast本身也可以关闭
+        toast.addEventListener('click', () => {
+            this.remove(toast);
+        });
+
+        // 自动关闭
+        if (duration > 0) {
+            setTimeout(() => {
+                this.remove(toast);
+            }, duration);
+        }
+
+        return toast;
+    },
+
+    remove(toast) {
+        if (!toast) return;
+
+        toast.classList.add('toast-exit');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+            const index = this.toasts.indexOf(toast);
+            if (index > -1) {
+                this.toasts.splice(index, 1);
+            }
+        }, 300);
+    },
+
+    success(message, title = '成功') {
+        return this.show({ type: 'success', title, message });
+    },
+
+    error(message, title = '错误') {
+        return this.show({ type: 'error', title, message, duration: 5000 });
+    },
+
+    warning(message, title = '警告') {
+        return this.show({ type: 'warning', title, message });
+    },
+
+    info(message, title) {
+        return this.show({ type: 'info', title, message });
+    }
+};
+
+// 统一登录检查函数
+function requireLogin(actionName = '此操作') {
+    if (!AppState.isLoggedIn) {
+        ToastManager.warning(`请先登录后再${actionName}`, '需要登录');
+        // 可以在这里添加跳转到登录页的逻辑
+        setTimeout(() => {
+            // 跳转到登录页
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.classList.add('hidden');
+            }
+            const loginScreen = document.getElementById('loginScreen');
+            if (loginScreen) {
+                loginScreen.classList.remove('hidden');
+            }
+        }, 1500);
+        return false;
+    }
+    return true;
+}
+
 // DOM 元素
 const elements = {
     startBtn: document.getElementById('startBtn'),
@@ -209,10 +328,36 @@ function init() {
     bindEvents();
     initAchievements();
     updateStatsDisplay();
+    setupNetworkMonitoring();
 
     // 地图将在登录后的 showMainApp() 中初始化
 
     console.log('BESV 骑行应用已启动');
+}
+
+// 设置网络状态监听
+function setupNetworkMonitoring() {
+    // 初始化在线状态
+    AppState.isOnline = navigator.onLine;
+
+    // 监听在线事件
+    window.addEventListener('online', () => {
+        AppState.isOnline = true;
+        console.log('🌐 网络已连接');
+        ToastManager.success('网络已恢复', '在线');
+    });
+
+    // 监听离线事件
+    window.addEventListener('offline', () => {
+        AppState.isOnline = false;
+        console.log('📵 网络已断开');
+        ToastManager.warning('网络已断开，部分功能可能不可用', '离线');
+    });
+
+    // 初始状态提示
+    if (!AppState.isOnline) {
+        console.warn('⚠️ 当前处于离线状态');
+    }
 }
 
 // 主页面不再显示地图，只在骑行界面显示
@@ -308,6 +453,17 @@ function bindEvents() {
     if (backToModelsBtn) {
         backToModelsBtn.addEventListener('click', () => {
             backToModelSelection();
+        });
+    }
+
+    // 关闭骑行详情modal
+    const closeRideDetailModal = document.getElementById('closeRideDetailModal');
+    if (closeRideDetailModal) {
+        closeRideDetailModal.addEventListener('click', () => {
+            const modal = document.getElementById('rideDetailModal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
         });
     }
 }
@@ -667,9 +823,27 @@ function formatTime(seconds) {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+// 格式化时长(用于骑行记录显示)
+function formatDuration(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+    }
+    return `${minutes}m`;
+}
+
 // 处理底部导航
 function handleNavigation(event) {
     const page = event.currentTarget.dataset.page;
+
+    // 如果离开社区页面，取消实时监听
+    const communityPage = document.getElementById('communityPage');
+    if (communityPage && !communityPage.classList.contains('hidden') && page !== 'community') {
+        CommunityManager.unsubscribeAll();
+        console.log('👋 离开社区页面，已取消实时监听');
+    }
 
     // 移除所有激活状态
     elements.navItems.forEach(item => {
@@ -690,6 +864,7 @@ function handleNavigation(event) {
         case 'history':
             document.getElementById('historyPage').classList.remove('hidden');
             updateStatsDisplay();
+            loadRideHistory();
             break;
         case 'community':
             document.getElementById('communityPage').classList.remove('hidden');
@@ -907,6 +1082,271 @@ function loadGameData() {
             console.error('加载数据失败:', e);
         }
     }
+}
+
+// ========== 骑行记录功能 ==========
+
+// 加载骑行历史记录
+async function loadRideHistory() {
+    if (!window.firebaseAuthManager || !AppState.isLoggedIn) {
+        console.warn('⚠️ 用户未登录,无法加载骑行记录');
+        return;
+    }
+
+    try {
+        console.log('📖 开始加载骑行历史记录...');
+        const rides = await window.firebaseAuthManager.getRideHistory(10);
+
+        if (rides && rides.length > 0) {
+            console.log(`✅ 加载了 ${rides.length} 条骑行记录`);
+            displayRidesList(rides);
+        } else {
+            console.log('📭 暂无骑行记录');
+            // 显示空状态
+            const container = document.getElementById('ridesHistoryList');
+            const emptyState = document.getElementById('ridesEmptyState');
+            const ridesCount = document.getElementById('ridesCount');
+
+            if (container) container.innerHTML = '';
+            if (emptyState) emptyState.classList.remove('hidden');
+            if (ridesCount) ridesCount.textContent = '0 条记录';
+        }
+    } catch (error) {
+        console.error('❌ 加载骑行记录失败:', error);
+    }
+}
+
+// 渲染骑行记录列表
+function displayRidesList(rides) {
+    const container = document.getElementById('ridesHistoryList');
+    const emptyState = document.getElementById('ridesEmptyState');
+    const ridesCount = document.getElementById('ridesCount');
+
+    if (!container) {
+        console.error('❌ ridesHistoryList 容器未找到');
+        return;
+    }
+
+    // 隐藏空状态
+    if (emptyState) {
+        emptyState.classList.add('hidden');
+    }
+
+    // 更新计数
+    if (ridesCount) {
+        ridesCount.textContent = `${rides.length} 条记录`;
+    }
+
+    // 清空容器
+    container.innerHTML = '';
+
+    // 生成骑行记录卡片
+    rides.forEach((ride, index) => {
+        const card = createRideCard(ride, index);
+        container.appendChild(card);
+    });
+
+    console.log(`✅ 显示了 ${rides.length} 条骑行记录`);
+}
+
+// 创建单个骑行记录卡片
+function createRideCard(ride, index) {
+    const card = document.createElement('div');
+    card.className = 'ride-history-card';
+    card.dataset.rideId = ride.id;
+
+    // 格式化日期
+    let date;
+    if (ride.createdAt && ride.createdAt.seconds) {
+        // Firestore Timestamp
+        date = new Date(ride.createdAt.seconds * 1000);
+    } else if (ride.createdAt) {
+        date = new Date(ride.createdAt);
+    } else {
+        date = new Date();
+    }
+
+    const dateStr = `${date.getMonth() + 1}月${date.getDate()}日`;
+    const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+    // 确保数据有效
+    const distance = ride.distance || 0;
+    const duration = ride.duration || 0;
+    const avgSpeed = ride.avgSpeed || 0;
+
+    card.innerHTML = `
+        <div class="ride-card-header">
+            <div class="ride-card-icon">🚴</div>
+            <div class="ride-card-info">
+                <div class="ride-card-title">骑行 #${index + 1}</div>
+                <div class="ride-card-date">${dateStr} ${timeStr}</div>
+            </div>
+        </div>
+        <div class="ride-card-stats">
+            <div class="ride-card-stat">
+                <span class="stat-label">距离</span>
+                <span class="stat-value">${distance.toFixed(2)} km</span>
+            </div>
+            <div class="ride-card-stat">
+                <span class="stat-label">时长</span>
+                <span class="stat-value">${formatDuration(duration)}</span>
+            </div>
+            <div class="ride-card-stat">
+                <span class="stat-label">均速</span>
+                <span class="stat-value">${avgSpeed.toFixed(1)} km/h</span>
+            </div>
+        </div>
+        <div class="ride-card-preview">
+            <div class="ride-preview-map" id="preview-map-${ride.id}">
+                <div class="map-preview-placeholder">🗺️</div>
+            </div>
+        </div>
+    `;
+
+    // 添加点击事件
+    card.addEventListener('click', () => {
+        showRideDetail(ride);
+    });
+
+    return card;
+}
+
+// 显示骑行详情
+function showRideDetail(ride) {
+    const modal = document.getElementById('rideDetailModal');
+    if (!modal) {
+        console.error('❌ rideDetailModal 未找到');
+        return;
+    }
+
+    console.log('📄 显示骑行详情:', ride);
+
+    // 确保数据有效
+    const distance = ride.distance || 0;
+    const duration = ride.duration || 0;
+    const avgSpeed = ride.avgSpeed || 0;
+    const calories = ride.calories || 0;
+    const assistMode = ride.assistMode || 'NORMAL';
+
+    // 填充数据
+    const distanceEl = document.getElementById('rideDetailDistance');
+    const durationEl = document.getElementById('rideDetailDuration');
+    const avgSpeedEl = document.getElementById('rideDetailAvgSpeed');
+    const caloriesEl = document.getElementById('rideDetailCalories');
+    const assistModeEl = document.getElementById('rideDetailAssistMode');
+
+    if (distanceEl) distanceEl.textContent = distance.toFixed(2);
+    if (durationEl) durationEl.textContent = formatTime(duration);
+    if (avgSpeedEl) avgSpeedEl.textContent = avgSpeed.toFixed(1);
+    if (caloriesEl) caloriesEl.textContent = calories;
+    if (assistModeEl) assistModeEl.textContent = assistMode;
+
+    // 格式化时间
+    let startTime;
+    if (ride.createdAt && ride.createdAt.seconds) {
+        startTime = new Date(ride.createdAt.seconds * 1000);
+    } else if (ride.createdAt) {
+        startTime = new Date(ride.createdAt);
+    } else {
+        startTime = new Date();
+    }
+    const endTime = new Date(startTime.getTime() + duration * 1000);
+
+    const startTimeEl = document.getElementById('rideDetailStartTime');
+    const endTimeEl = document.getElementById('rideDetailEndTime');
+
+    if (startTimeEl) startTimeEl.textContent = startTime.toLocaleString('zh-CN');
+    if (endTimeEl) endTimeEl.textContent = endTime.toLocaleString('zh-CN');
+
+    // 显示地图和轨迹
+    if (ride.gpsRoute && ride.gpsRoute.length > 0) {
+        console.log(`🗺️ 绘制轨迹,共 ${ride.gpsRoute.length} 个点`);
+        initRideDetailMap(ride.gpsRoute);
+    } else {
+        console.warn('⚠️ 该骑行记录没有GPS轨迹');
+        const mapContainer = document.getElementById('rideDetailMapContainer');
+        if (mapContainer) {
+            mapContainer.innerHTML = '<div class="map-placeholder">该骑行记录没有GPS轨迹</div>';
+        }
+    }
+
+    // 显示模态窗口
+    modal.classList.remove('hidden');
+}
+
+// 初始化详情页面地图
+function initRideDetailMap(gpsRoute) {
+    const container = document.getElementById('rideDetailMapContainer');
+    if (!container) {
+        console.error('❌ rideDetailMapContainer 未找到');
+        return;
+    }
+
+    // 检查高德地图是否已加载
+    if (typeof AMap === 'undefined') {
+        console.error('❌ 高德地图SDK未加载');
+        container.innerHTML = '<div class="map-placeholder">地图加载失败</div>';
+        return;
+    }
+
+    // 创建地图容器
+    container.innerHTML = '<div id="ride-detail-amap" style="width: 100%; height: 100%;"></div>';
+
+    // 延迟初始化,确保DOM已渲染
+    setTimeout(() => {
+        try {
+            // 创建临时地图实例
+            const detailMap = new AMap.Map('ride-detail-amap', {
+                zoom: 15,
+                mapStyle: 'amap://styles/dark'
+            });
+
+            console.log('✅ 骑行详情地图初始化成功');
+
+            // 绘制轨迹
+            if (gpsRoute.length > 0) {
+                // 转换GPS坐标格式
+                const path = gpsRoute.map(point => [point.lng, point.lat]);
+
+                // 创建轨迹线
+                const polyline = new AMap.Polyline({
+                    path: path,
+                    strokeColor: '#FF4D00',
+                    strokeWeight: 6,
+                    strokeOpacity: 0.9,
+                    lineJoin: 'round',
+                    lineCap: 'round'
+                });
+
+                detailMap.add(polyline);
+                console.log('✅ 轨迹线绘制成功');
+
+                // 添加起点标记
+                const startMarker = new AMap.Marker({
+                    position: path[0],
+                    title: '起点',
+                    content: '<div style="background: #00FF88; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(0,255,136,0.5);">起</div>'
+                });
+
+                // 添加终点标记
+                const endMarker = new AMap.Marker({
+                    position: path[path.length - 1],
+                    title: '终点',
+                    content: '<div style="background: #FF0000; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(255,0,0,0.5);">终</div>'
+                });
+
+                detailMap.add([startMarker, endMarker]);
+                console.log('✅ 起终点标记添加成功');
+
+                // 自动适应视野
+                detailMap.setFitView();
+                console.log('✅ 地图视野已适应');
+            }
+        } catch (error) {
+            console.error('❌ 初始化骑行详情地图失败:', error);
+            container.innerHTML = '<div class="map-placeholder">地图初始化失败</div>';
+        }
+    }, 300);
 }
 
 // ========== 国际化语言包 ==========
@@ -3092,6 +3532,491 @@ async function handleLogout() {
 
 // ========== 社区功能 ==========
 
+// Firebase 社区数据管理
+const CommunityManager = {
+    // 保存帖子到Firebase
+    async savePost(post) {
+        if (!window.firebaseDB || !window.firebaseModules || !AppState.isLoggedIn) {
+            console.warn('⚠️ Firebase未就绪或用户未登录,无法保存帖子');
+            return { success: false, error: 'Not authenticated' };
+        }
+
+        try {
+            const { collection, doc, setDoc, Timestamp } = window.firebaseModules;
+            const postRef = doc(collection(window.firebaseDB, 'community_posts'), post.id.toString());
+
+            const postData = {
+                ...post,
+                userId: AppState.user.uid,
+                createdAt: Timestamp.now(),
+                updatedAt: Timestamp.now()
+            };
+
+            await setDoc(postRef, postData);
+            console.log('✅ 帖子保存成功:', post.id);
+            return { success: true, postId: post.id };
+        } catch (error) {
+            console.error('❌ 保存帖子失败:', error);
+            return { success: false, error: error.message };
+        }
+    },
+
+    // 加载帖子列表
+    async loadPosts(limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            console.warn('⚠️ Firebase未就绪,使用模拟数据');
+            return MOCK_POSTS;
+        }
+
+        try {
+            const { collection, getDocs, query, orderBy, limit: firestoreLimit } = window.firebaseModules;
+            const postsRef = collection(window.firebaseDB, 'community_posts');
+            const q = query(postsRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const snapshot = await getDocs(q);
+            const posts = [];
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                posts.push({
+                    id: doc.id,
+                    username: data.username,
+                    avatar: data.avatar,
+                    time: this.formatTime(data.createdAt),
+                    content: data.content,
+                    likes: data.likes || 0,
+                    comments: data.comments || 0,
+                    liked: data.likedBy?.includes(AppState.user?.uid) || false
+                });
+            });
+
+            console.log(`✅ 加载了 ${posts.length} 条帖子`);
+            return posts;
+        } catch (error) {
+            console.error('❌ 加载帖子失败:', error);
+            return MOCK_POSTS;
+        }
+    },
+
+    // 点赞/取消点赞
+    async toggleLike(postId) {
+        if (!window.firebaseDB || !window.firebaseModules || !AppState.isLoggedIn) {
+            console.warn('⚠️ 用户未登录,无法点赞');
+            return { success: false };
+        }
+
+        try {
+            const { doc, getDoc, updateDoc, arrayUnion, arrayRemove } = window.firebaseModules;
+            const postRef = doc(window.firebaseDB, 'community_posts', postId.toString());
+            const postSnap = await getDoc(postRef);
+
+            if (!postSnap.exists()) {
+                return { success: false, error: 'Post not found' };
+            }
+
+            const postData = postSnap.data();
+            const likedBy = postData.likedBy || [];
+            const isLiked = likedBy.includes(AppState.user.uid);
+
+            if (isLiked) {
+                // 取消点赞
+                await updateDoc(postRef, {
+                    likes: (postData.likes || 0) - 1,
+                    likedBy: arrayRemove(AppState.user.uid)
+                });
+            } else {
+                // 点赞
+                await updateDoc(postRef, {
+                    likes: (postData.likes || 0) + 1,
+                    likedBy: arrayUnion(AppState.user.uid)
+                });
+            }
+
+            console.log(`✅ 点赞状态已更新: ${postId}`);
+            return { success: true, liked: !isLiked };
+        } catch (error) {
+            console.error('❌ 更新点赞失败:', error);
+            return { success: false, error: error.message };
+        }
+    },
+
+    // 保存评论
+    async saveComment(postId, comment) {
+        if (!window.firebaseDB || !window.firebaseModules || !AppState.isLoggedIn) {
+            console.warn('⚠️ 用户未登录,无法评论');
+            return { success: false };
+        }
+
+        try {
+            const { collection, doc, setDoc, updateDoc, increment, Timestamp } = window.firebaseModules;
+
+            // 保存评论
+            const commentRef = doc(collection(window.firebaseDB, 'community_comments'), comment.id.toString());
+            await setDoc(commentRef, {
+                ...comment,
+                postId: postId,
+                userId: AppState.user.uid,
+                createdAt: Timestamp.now()
+            });
+
+            // 更新帖子评论数
+            const postRef = doc(window.firebaseDB, 'community_posts', postId.toString());
+            await updateDoc(postRef, {
+                comments: increment(1)
+            });
+
+            console.log('✅ 评论保存成功:', comment.id);
+            return { success: true, commentId: comment.id };
+        } catch (error) {
+            console.error('❌ 保存评论失败:', error);
+            return { success: false, error: error.message };
+        }
+    },
+
+    // 加载评论（支持分页）
+    async loadComments(postId, limit = 20, lastDoc = null) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            console.warn('⚠️ Firebase未就绪,使用模拟数据');
+            return { comments: MOCK_COMMENTS[postId] || [], hasMore: false };
+        }
+
+        try {
+            const { collection, getDocs, query, where, orderBy, limit: firestoreLimit, startAfter } = window.firebaseModules;
+            const commentsRef = collection(window.firebaseDB, 'community_comments');
+
+            let q = query(
+                commentsRef,
+                where('postId', '==', postId),
+                orderBy('createdAt', 'desc'),
+                firestoreLimit(limit + 1) // 多加载一条用于判断是否还有更多
+            );
+
+            // 如果有lastDoc，从它之后开始查询
+            if (lastDoc) {
+                q = query(q, startAfter(lastDoc));
+            }
+
+            const snapshot = await getDocs(q);
+            const comments = [];
+            let newLastDoc = null;
+
+            snapshot.forEach((doc, index) => {
+                if (index < limit) {
+                    const data = doc.data();
+                    comments.push({
+                        id: doc.id,
+                        username: data.username,
+                        avatar: data.avatar,
+                        time: this.formatTime(data.createdAt),
+                        content: data.content
+                    });
+                    newLastDoc = doc;
+                }
+            });
+
+            const hasMore = snapshot.size > limit;
+            console.log(`✅ 加载了 ${comments.length} 条评论，还有更多: ${hasMore}`);
+            return { comments, hasMore, lastDoc: newLastDoc };
+        } catch (error) {
+            console.error('❌ 加载评论失败:', error);
+            return { comments: MOCK_COMMENTS[postId] || [], hasMore: false };
+        }
+    },
+
+    // 保存路线
+    async saveRoute(route) {
+        if (!window.firebaseDB || !window.firebaseModules || !AppState.isLoggedIn) {
+            return { success: false };
+        }
+
+        try {
+            const { collection, doc, setDoc, Timestamp } = window.firebaseModules;
+            const routeRef = doc(collection(window.firebaseDB, 'community_routes'), route.id.toString());
+
+            await setDoc(routeRef, {
+                ...route,
+                userId: AppState.user.uid,
+                createdAt: Timestamp.now()
+            });
+
+            console.log('✅ 路线保存成功:', route.id);
+            return { success: true, routeId: route.id };
+        } catch (error) {
+            console.error('❌ 保存路线失败:', error);
+            return { success: false, error: error.message };
+        }
+    },
+
+    // 加载路线
+    async loadRoutes(limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            return MOCK_ROUTES;
+        }
+
+        try {
+            const { collection, getDocs, query, orderBy, limit: firestoreLimit } = window.firebaseModules;
+            const routesRef = collection(window.firebaseDB, 'community_routes');
+            const q = query(routesRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const snapshot = await getDocs(q);
+            const routes = [];
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                routes.push({
+                    id: doc.id,
+                    username: data.username,
+                    avatar: data.avatar,
+                    name: data.name,
+                    distance: data.distance,
+                    difficulty: data.difficulty,
+                    description: data.description,
+                    likes: data.likes || 0
+                });
+            });
+
+            console.log(`✅ 加载了 ${routes.length} 条路线`);
+            return routes;
+        } catch (error) {
+            console.error('❌ 加载路线失败:', error);
+            return MOCK_ROUTES;
+        }
+    },
+
+    // 保存队伍招募
+    async saveTeam(team) {
+        if (!window.firebaseDB || !window.firebaseModules || !AppState.isLoggedIn) {
+            return { success: false };
+        }
+
+        try {
+            const { collection, doc, setDoc, Timestamp } = window.firebaseModules;
+            const teamRef = doc(collection(window.firebaseDB, 'community_teams'), team.id.toString());
+
+            await setDoc(teamRef, {
+                ...team,
+                userId: AppState.user.uid,
+                createdAt: Timestamp.now()
+            });
+
+            console.log('✅ 队伍保存成功:', team.id);
+            return { success: true, teamId: team.id };
+        } catch (error) {
+            console.error('❌ 保存队伍失败:', error);
+            return { success: false, error: error.message };
+        }
+    },
+
+    // 加载队伍
+    async loadTeams(limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            return MOCK_TEAMS;
+        }
+
+        try {
+            const { collection, getDocs, query, orderBy, limit: firestoreLimit } = window.firebaseModules;
+            const teamsRef = collection(window.firebaseDB, 'community_teams');
+            const q = query(teamsRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const snapshot = await getDocs(q);
+            const teams = [];
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                teams.push({
+                    id: doc.id,
+                    username: data.username,
+                    avatar: data.avatar,
+                    date: data.date,
+                    location: data.location,
+                    size: data.size,
+                    current: data.current || 1,
+                    description: data.description
+                });
+            });
+
+            console.log(`✅ 加载了 ${teams.length} 个队伍`);
+            return teams;
+        } catch (error) {
+            console.error('❌ 加载队伍失败:', error);
+            return MOCK_TEAMS;
+        }
+    },
+
+    // 格式化时间
+    formatTime(timestamp) {
+        if (!timestamp) return '刚刚';
+
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        const now = new Date();
+        const diff = now - date;
+
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(diff / 3600000);
+        const days = Math.floor(diff / 86400000);
+
+        if (minutes < 1) return '刚刚';
+        if (minutes < 60) return `${minutes}分钟前`;
+        if (hours < 24) return `${hours}小时前`;
+        if (days === 1) return '昨天';
+        if (days < 7) return `${days}天前`;
+
+        return date.toLocaleDateString('zh-CN');
+    },
+
+    // 存储取消订阅函数
+    unsubscribers: {
+        posts: null,
+        routes: null,
+        teams: null
+    },
+
+    // 订阅帖子实时更新
+    subscribeToPostsRealtime(callback, limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            console.warn('⚠️ Firebase未就绪,无法订阅实时更新');
+            return null;
+        }
+
+        try {
+            const { collection, query, orderBy, limit: firestoreLimit, onSnapshot } = window.firebaseModules;
+            const postsRef = collection(window.firebaseDB, 'community_posts');
+            const q = query(postsRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const posts = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    posts.push({
+                        id: doc.id,
+                        username: data.username,
+                        avatar: data.avatar,
+                        time: this.formatTime(data.createdAt),
+                        content: data.content,
+                        likes: data.likes || 0,
+                        comments: data.comments || 0,
+                        liked: data.likedBy?.includes(AppState.user?.uid) || false,
+                        likedBy: data.likedBy || []
+                    });
+                });
+
+                console.log(`🔄 实时更新: ${posts.length} 条帖子`);
+                callback(posts);
+            }, (error) => {
+                console.error('❌ 帖子实时监听错误:', error);
+            });
+
+            this.unsubscribers.posts = unsubscribe;
+            return unsubscribe;
+        } catch (error) {
+            console.error('❌ 订阅帖子实时更新失败:', error);
+            return null;
+        }
+    },
+
+    // 订阅路线实时更新
+    subscribeToRoutesRealtime(callback, limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            return null;
+        }
+
+        try {
+            const { collection, query, orderBy, limit: firestoreLimit, onSnapshot } = window.firebaseModules;
+            const routesRef = collection(window.firebaseDB, 'community_routes');
+            const q = query(routesRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const routes = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    routes.push({
+                        id: doc.id,
+                        username: data.username,
+                        avatar: data.avatar,
+                        name: data.name,
+                        distance: data.distance,
+                        difficulty: data.difficulty,
+                        description: data.description,
+                        likes: data.likes || 0
+                    });
+                });
+
+                console.log(`🔄 实时更新: ${routes.length} 条路线`);
+                callback(routes);
+            }, (error) => {
+                console.error('❌ 路线实时监听错误:', error);
+            });
+
+            this.unsubscribers.routes = unsubscribe;
+            return unsubscribe;
+        } catch (error) {
+            console.error('❌ 订阅路线实时更新失败:', error);
+            return null;
+        }
+    },
+
+    // 订阅团队实时更新
+    subscribeToTeamsRealtime(callback, limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            return null;
+        }
+
+        try {
+            const { collection, query, orderBy, limit: firestoreLimit, onSnapshot } = window.firebaseModules;
+            const teamsRef = collection(window.firebaseDB, 'community_teams');
+            const q = query(teamsRef, orderBy('createdAt', 'desc'), firestoreLimit(limit));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const teams = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    teams.push({
+                        id: doc.id,
+                        username: data.username,
+                        avatar: data.avatar,
+                        title: data.title,
+                        description: data.description,
+                        time: data.time,
+                        location: data.location,
+                        members: data.members || 1,
+                        maxMembers: data.maxMembers || 10
+                    });
+                });
+
+                console.log(`🔄 实时更新: ${teams.length} 个团队`);
+                callback(teams);
+            }, (error) => {
+                console.error('❌ 团队实时监听错误:', error);
+            });
+
+            this.unsubscribers.teams = unsubscribe;
+            return unsubscribe;
+        } catch (error) {
+            console.error('❌ 订阅团队实时更新失败:', error);
+            return null;
+        }
+    },
+
+    // 取消所有订阅
+    unsubscribeAll() {
+        if (this.unsubscribers.posts) {
+            this.unsubscribers.posts();
+            this.unsubscribers.posts = null;
+            console.log('✅ 已取消帖子实时监听');
+        }
+        if (this.unsubscribers.routes) {
+            this.unsubscribers.routes();
+            this.unsubscribers.routes = null;
+            console.log('✅ 已取消路线实时监听');
+        }
+        if (this.unsubscribers.teams) {
+            this.unsubscribers.teams();
+            this.unsubscribers.teams = null;
+            console.log('✅ 已取消团队实时监听');
+        }
+    }
+};
+
 // 模拟社区数据
 const MOCK_POSTS = [
     {
@@ -3217,14 +4142,93 @@ const MOCK_TEAMS = [
     }
 ];
 
-// 加载社区内容
-function loadCommunityContent() {
-    // 加载动态
-    renderPosts();
-    // 加载路线
-    renderRoutes();
-    // 加载队友招募
-    renderTeams();
+// 显示加载骨架屏
+function showLoadingSkeleton(type) {
+    const skeletonId = `${type}LoadingSkeleton`;
+    const listId = `${type}List`;
+
+    const skeleton = document.getElementById(skeletonId);
+    const list = document.getElementById(listId);
+
+    if (skeleton) {
+        skeleton.classList.remove('hidden');
+    }
+    if (list) {
+        list.classList.add('hidden');
+    }
+}
+
+// 隐藏加载骨架屏
+function hideLoadingSkeleton(type) {
+    const skeletonId = `${type}LoadingSkeleton`;
+    const listId = `${type}List`;
+
+    const skeleton = document.getElementById(skeletonId);
+    const list = document.getElementById(listId);
+
+    if (skeleton) {
+        skeleton.classList.add('hidden');
+    }
+    if (list) {
+        list.classList.remove('hidden');
+    }
+}
+
+// 加载社区内容（使用实时监听）
+async function loadCommunityContent() {
+    console.log('📱 开始加载社区内容（实时监听模式）...');
+
+    // 先取消之前的订阅（如果存在）
+    CommunityManager.unsubscribeAll();
+
+    // 显示加载骨架屏
+    showLoadingSkeleton('posts');
+    showLoadingSkeleton('routes');
+    showLoadingSkeleton('teams');
+
+    // 订阅帖子实时更新
+    let postsFirstLoad = true;
+    CommunityManager.subscribeToPostsRealtime((posts) => {
+        if (posts.length > 0) {
+            AppState.communityPosts = posts;
+        }
+        // 首次加载时隐藏骨架屏
+        if (postsFirstLoad) {
+            hideLoadingSkeleton('posts');
+            postsFirstLoad = false;
+        }
+        renderPosts();
+    });
+
+    // 订阅路线实时更新
+    let routesFirstLoad = true;
+    CommunityManager.subscribeToRoutesRealtime((routes) => {
+        if (routes.length > 0) {
+            AppState.communityRoutes = routes;
+        }
+        // 首次加载时隐藏骨架屏
+        if (routesFirstLoad) {
+            hideLoadingSkeleton('routes');
+            routesFirstLoad = false;
+        }
+        renderRoutes();
+    });
+
+    // 订阅团队实时更新
+    let teamsFirstLoad = true;
+    CommunityManager.subscribeToTeamsRealtime((teams) => {
+        if (teams.length > 0) {
+            AppState.communityTeams = teams;
+        }
+        // 首次加载时隐藏骨架屏
+        if (teamsFirstLoad) {
+            hideLoadingSkeleton('teams');
+            teamsFirstLoad = false;
+        }
+        renderTeams();
+    });
+
+    console.log('✅ 社区内容实时监听已启动');
 }
 
 // 渲染帖子列表
@@ -3264,10 +4268,25 @@ function renderPosts() {
             </div>
         `;
 
-        // 点击帖子卡片打开详情（除了头像）
+        // 为点赞按钮添加 data-post-id 和 liked 类（用于后续局部更新）
+        const likeAction = postCard.querySelector('.post-action:first-child');
+        likeAction.setAttribute('data-post-id', post.id);
+        if (post.liked) {
+            likeAction.classList.add('liked');
+        }
+
+        // 点击点赞按钮
+        likeAction.addEventListener('click', async (e) => {
+            e.stopPropagation(); // 阻止事件冒泡到帖子卡片
+            await togglePostLikeInList(post.id, likeAction);
+        });
+
+        // 点击帖子卡片打开详情（除了头像和点赞按钮）
         postCard.addEventListener('click', (e) => {
-            // 如果点击的是头像，不打开详情页
-            if (e.target.classList.contains('post-avatar') || e.target.closest('.post-avatar')) {
+            // 如果点击的是头像或点赞按钮，不打开详情页
+            if (e.target.classList.contains('post-avatar') ||
+                e.target.closest('.post-avatar') ||
+                e.target.closest('.post-action')) {
                 return;
             }
             openPostDetail(post.id);
@@ -3323,9 +4342,9 @@ function renderRoutes() {
                     <span class="route-stat-icon">📍</span>
                     <span>${route.distance} km</span>
                 </div>
-                <div class="route-stat-item">
+                <div class="route-stat-item route-like-btn ${route.liked ? 'liked' : ''}" data-route-id="${route.id}">
                     <span class="route-stat-icon">👍</span>
-                    <span>${route.likes}</span>
+                    <span class="route-likes-count">${route.likes}</span>
                 </div>
             </div>
             <div class="post-content" style="margin-bottom: 0;">${route.description}</div>
@@ -3333,10 +4352,69 @@ function renderRoutes() {
 
         // 点击头像打开私聊
         const avatar = routeCard.querySelector('.post-avatar');
-        avatar.addEventListener('click', () => openChat(route.username, route.avatar));
+        avatar.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openChat(route.username, route.avatar);
+        });
+
+        // 点击路线卡片 - 可以添加路线详情页面
+        routeCard.addEventListener('click', (e) => {
+            // 如果点击的是点赞按钮,不触发路线详情
+            if (e.target.closest('.route-like-btn')) return;
+            if (e.target.closest('.post-avatar')) return;
+
+            console.log('打开路线详情:', route);
+            // TODO: 实现路线详情页面
+        });
+
+        // 点赞按钮
+        const likeBtn = routeCard.querySelector('.route-like-btn');
+        if (likeBtn) {
+            likeBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                await toggleRouteLike(route);
+            });
+        }
 
         routesList.appendChild(routeCard);
     });
+}
+
+// 切换路线点赞状态
+async function toggleRouteLike(route) {
+    if (!AppState.isLoggedIn) {
+        const t = i18n[AppState.settings.preferences.language] || i18n.zh;
+        alert('请先登录');
+        return;
+    }
+
+    // 本地更新
+    route.liked = !route.liked;
+    route.likes += route.liked ? 1 : -1;
+
+    // 尝试保存到Firebase
+    try {
+        const { doc, updateDoc, arrayUnion, arrayRemove } = window.firebaseModules;
+        const routeRef = doc(window.firebaseDB, 'community_routes', route.id.toString());
+
+        if (route.liked) {
+            await updateDoc(routeRef, {
+                likes: route.likes,
+                likedBy: arrayUnion(AppState.user.uid)
+            });
+        } else {
+            await updateDoc(routeRef, {
+                likes: route.likes,
+                likedBy: arrayRemove(AppState.user.uid)
+            });
+        }
+        console.log('✅ 路线点赞状态已更新');
+    } catch (error) {
+        console.warn('⚠️ Firebase更新失败,仅本地更新:', error);
+    }
+
+    // 重新渲染
+    renderRoutes();
 }
 
 // 渲染队友招募列表
@@ -3465,24 +4543,38 @@ function initPostModal() {
     });
 
     // 提交发布
-    postForm.addEventListener('submit', (e) => {
+    postForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const content = document.getElementById('postContent').value;
+        const t = i18n[AppState.settings.preferences.language] || i18n.zh;
 
         if (currentPostType === 'post') {
             // 发布普通帖子
             const newPost = {
                 id: Date.now(),
                 username: AppState.user?.name || '骑行爱好者',
-                avatar: '🚴',
+                avatar: AppState.user?.avatar || '🚴',
                 time: '刚刚',
                 content: content,
                 likes: 0,
-                comments: 0
+                comments: 0,
+                liked: false,
+                likedBy: []
             };
-            AppState.communityPosts.unshift(newPost);
-            renderPosts();
+
+            // 保存到Firebase
+            const result = await CommunityManager.savePost(newPost);
+            if (result.success) {
+                AppState.communityPosts.unshift(newPost);
+                renderPosts();
+                ToastManager.success('帖子发布成功！');
+            } else {
+                console.warn('⚠️ Firebase保存失败,仅本地显示');
+                AppState.communityPosts.unshift(newPost);
+                renderPosts();
+                ToastManager.warning('帖子已发布，但未同步到云端');
+            }
         } else if (currentPostType === 'route') {
             // 分享路线
             const newRoute = {
@@ -3496,8 +4588,17 @@ function initPostModal() {
                 description: content,
                 likes: 0
             };
-            AppState.communityRoutes.unshift(newRoute);
-            renderRoutes();
+
+            // 保存到Firebase
+            const result = await CommunityManager.saveRoute(newRoute);
+            if (result.success) {
+                AppState.communityRoutes.unshift(newRoute);
+                renderRoutes();
+            } else {
+                console.warn('⚠️ Firebase保存失败,仅本地显示');
+                AppState.communityRoutes.unshift(newRoute);
+                renderRoutes();
+            }
 
             // 切换到路线标签
             document.querySelector('.community-tab[data-tab="routes"]').click();
@@ -3513,14 +4614,22 @@ function initPostModal() {
                 current: 1,
                 description: content
             };
-            AppState.communityTeams.unshift(newTeam);
-            renderTeams();
+
+            // 保存到Firebase
+            const result = await CommunityManager.saveTeam(newTeam);
+            if (result.success) {
+                AppState.communityTeams.unshift(newTeam);
+                renderTeams();
+            } else {
+                console.warn('⚠️ Firebase保存失败,仅本地显示');
+                AppState.communityTeams.unshift(newTeam);
+                renderTeams();
+            }
 
             // 切换到找队友标签
             document.querySelector('.community-tab[data-tab="teams"]').click();
         }
 
-        const t = i18n[AppState.settings.preferences.language] || i18n.zh;
         alert(t.alert_publishSuccess);
         postModal.classList.add('hidden');
         postForm.reset();
@@ -3596,13 +4705,14 @@ function closePostDetail() {
 }
 
 // 渲染评论列表
-function renderPostComments(postId) {
+async function renderPostComments(postId) {
     const commentsList = document.getElementById('commentsList');
     const commentsCountText = document.getElementById('commentsCountText');
 
     if (!commentsList) return;
 
-    const comments = MOCK_COMMENTS[postId] || [];
+    // 从Firebase加载评论
+    const comments = await CommunityManager.loadComments(postId);
     commentsCountText.textContent = `${comments.length}条`;
 
     if (comments.length === 0) {
@@ -3624,8 +4734,42 @@ function renderPostComments(postId) {
     `).join('');
 }
 
-// 切换点赞状态
-function togglePostLike() {
+// 切换列表中帖子的点赞状态（局部更新，不重新渲染整个列表）
+async function togglePostLikeInList(postId, likeActionElement) {
+    const posts = AppState.communityPosts.length > 0 ? AppState.communityPosts : MOCK_POSTS;
+    const post = posts.find(p => p.id === postId);
+
+    if (!post) return;
+
+    // 调用Firebase更新点赞状态
+    const result = await CommunityManager.toggleLike(postId);
+
+    if (result.success) {
+        // Firebase更新成功,更新本地状态
+        post.liked = result.liked;
+        post.likes += result.liked ? 1 : -1;
+    } else {
+        // Firebase失败,仅更新本地
+        console.warn('⚠️ Firebase点赞失败,仅本地更新');
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+    }
+
+    // 局部更新UI：只更新当前点赞按钮
+    const likeCountSpan = likeActionElement.querySelector('span:last-child');
+    if (likeCountSpan) {
+        likeCountSpan.textContent = post.likes;
+    }
+
+    if (post.liked) {
+        likeActionElement.classList.add('liked');
+    } else {
+        likeActionElement.classList.remove('liked');
+    }
+}
+
+// 切换点赞状态（帖子详情页）
+async function togglePostLike() {
     if (!currentPost) return;
 
     const posts = AppState.communityPosts.length > 0 ? AppState.communityPosts : MOCK_POSTS;
@@ -3633,8 +4777,19 @@ function togglePostLike() {
 
     if (!post) return;
 
-    post.liked = !post.liked;
-    post.likes += post.liked ? 1 : -1;
+    // 调用Firebase更新点赞状态
+    const result = await CommunityManager.toggleLike(currentPost.id);
+
+    if (result.success) {
+        // Firebase更新成功,更新本地状态
+        post.liked = result.liked;
+        post.likes += result.liked ? 1 : -1;
+    } else {
+        // Firebase失败,仅更新本地
+        console.warn('⚠️ Firebase点赞失败,仅本地更新');
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+    }
 
     // 更新UI
     document.getElementById('postDetailLikes').textContent = post.likes;
@@ -3651,7 +4806,7 @@ function togglePostLike() {
 }
 
 // 发送评论
-function sendComment() {
+async function sendComment() {
     if (!currentPost) return;
 
     const commentInput = document.getElementById('commentInput');
@@ -3672,28 +4827,37 @@ function sendComment() {
         content: content
     };
 
-    // 添加到评论列表
-    if (!MOCK_COMMENTS[currentPost.id]) {
-        MOCK_COMMENTS[currentPost.id] = [];
+    // 保存到Firebase
+    const result = await CommunityManager.saveComment(currentPost.id, newComment);
+
+    if (result.success || !AppState.isLoggedIn) {
+        // Firebase成功或未登录(使用本地数据)
+        // 添加到评论列表
+        if (!MOCK_COMMENTS[currentPost.id]) {
+            MOCK_COMMENTS[currentPost.id] = [];
+        }
+        MOCK_COMMENTS[currentPost.id].unshift(newComment);
+
+        // 更新帖子评论数
+        const posts = AppState.communityPosts.length > 0 ? AppState.communityPosts : MOCK_POSTS;
+        const post = posts.find(p => p.id === currentPost.id);
+        if (post) {
+            post.comments++;
+            document.getElementById('postDetailCommentCount').textContent = post.comments;
+        }
+
+        // 重新渲染评论列表
+        await renderPostComments(currentPost.id);
+
+        // 清空输入框
+        commentInput.value = '';
+
+        // 更新帖子列表
+        renderPosts();
+    } else {
+        console.error('❌ 评论保存失败');
+        alert('评论发送失败，请稍后重试');
     }
-    MOCK_COMMENTS[currentPost.id].unshift(newComment);
-
-    // 更新帖子评论数
-    const posts = AppState.communityPosts.length > 0 ? AppState.communityPosts : MOCK_POSTS;
-    const post = posts.find(p => p.id === currentPost.id);
-    if (post) {
-        post.comments++;
-        document.getElementById('postDetailCommentCount').textContent = post.comments;
-    }
-
-    // 重新渲染评论列表
-    renderPostComments(currentPost.id);
-
-    // 清空输入框
-    commentInput.value = '';
-
-    // 更新帖子列表
-    renderPosts();
 }
 
 // 初始化帖子详情功能

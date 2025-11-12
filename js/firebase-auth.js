@@ -25,6 +25,10 @@ class FirebaseAuthManager {
                     this.db = window.firebaseDB;
                     this.modules = window.firebaseModules;
                     console.log('✅ FirebaseAuthManager initialized');
+
+                    // 启用Firestore离线持久化
+                    this.enableOfflinePersistence();
+
                     resolve();
                 } else {
                     setTimeout(checkFirebase, 100);
@@ -32,6 +36,27 @@ class FirebaseAuthManager {
             };
             checkFirebase();
         });
+    }
+
+    /**
+     * 启用Firestore离线持久化
+     */
+    async enableOfflinePersistence() {
+        try {
+            const { enableIndexedDbPersistence } = this.modules;
+            if (enableIndexedDbPersistence) {
+                await enableIndexedDbPersistence(this.db);
+                console.log('✅ Firestore离线持久化已启用');
+            }
+        } catch (err) {
+            if (err.code === 'failed-precondition') {
+                console.warn('⚠️ 多个标签页打开，离线持久化仅在一个标签页中有效');
+            } else if (err.code === 'unimplemented') {
+                console.warn('⚠️ 当前浏览器不支持离线持久化');
+            } else {
+                console.error('❌ 启用离线持久化失败:', err);
+            }
+        }
     }
 
     /**
