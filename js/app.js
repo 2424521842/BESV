@@ -2776,6 +2776,13 @@ function switchLanguage(lang) {
 function showSplashScreen() {
     const splashScreen = document.getElementById('splashScreen');
     const loginScreen = document.getElementById('loginScreen');
+    const bottomNav = document.getElementById('bottomNav');
+
+    // 确保底部导航栏被隐藏（登录页面不需要导航栏）
+    if (bottomNav) {
+        bottomNav.classList.add('hidden');
+        bottomNav.style.display = 'none';
+    }
 
     // 2秒后隐藏启动页
     setTimeout(() => {
@@ -2791,9 +2798,19 @@ function showSplashScreen() {
             } catch (e) {
                 console.error('加载用户数据失败:', e);
                 loginScreen.classList.remove('hidden');
+                // 加载失败时确保导航栏隐藏
+                if (bottomNav) {
+                    bottomNav.classList.add('hidden');
+                    bottomNav.style.display = 'none';
+                }
             }
         } else {
             loginScreen.classList.remove('hidden');
+            // 未登录时确保导航栏隐藏
+            if (bottomNav) {
+                bottomNav.classList.add('hidden');
+                bottomNav.style.display = 'none';
+            }
         }
     }, 2000);
 }
@@ -2802,7 +2819,10 @@ function showSplashScreen() {
 function showMainApp() {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('mainContent').classList.remove('hidden');
-    document.getElementById('bottomNav').classList.remove('hidden');
+
+    const bottomNav = document.getElementById('bottomNav');
+    bottomNav.classList.remove('hidden');
+    bottomNav.style.display = 'flex';
 
     // 默认显示骑行页面(隐藏其他页面)
     document.querySelectorAll('.page-content').forEach(page => {
@@ -3673,7 +3693,7 @@ const CommunityManager = {
             const commentRef = doc(collection(window.firebaseDB, 'community_comments'), comment.id.toString());
             await setDoc(commentRef, {
                 ...comment,
-                postId: postId,
+                postId: postId.toString(),  // 统一转为字符串类型
                 userId: AppState.user.uid,
                 createdAt: Timestamp.now()
             });
@@ -3703,9 +3723,13 @@ const CommunityManager = {
             const { collection, getDocs, query, where, orderBy, limit: firestoreLimit, startAfter } = window.firebaseModules;
             const commentsRef = collection(window.firebaseDB, 'community_comments');
 
+            // 统一转为字符串类型
+            const postIdStr = postId.toString();
+            console.log(`🔍 查询评论 - postId: ${postIdStr} (类型: ${typeof postIdStr})`);
+
             let q = query(
                 commentsRef,
-                where('postId', '==', postId),
+                where('postId', '==', postIdStr),
                 orderBy('createdAt', 'desc'),
                 firestoreLimit(limit + 1) // 多加载一条用于判断是否还有更多
             );
@@ -3734,10 +3758,11 @@ const CommunityManager = {
             });
 
             const hasMore = snapshot.size > limit;
-            console.log(`✅ 加载了 ${comments.length} 条评论，还有更多: ${hasMore}`);
+            console.log(`✅ 加载了 ${comments.length} 条评论，还有更多: ${hasMore}，查询文档数: ${snapshot.size}`);
             return { comments, hasMore, lastDoc: newLastDoc };
         } catch (error) {
             console.error('❌ 加载评论失败:', error);
+            console.error('错误详情:', error.message, error.code);
             return { comments: MOCK_COMMENTS[postId] || [], hasMore: false };
         }
     },
@@ -3887,7 +3912,8 @@ const CommunityManager = {
     unsubscribers: {
         posts: null,
         routes: null,
-        teams: null
+        teams: null,
+        comments: null  // 评论实时监听取消订阅函数
     },
 
     // 订阅帖子实时更新
@@ -4016,6 +4042,62 @@ const CommunityManager = {
         }
     },
 
+    // 订阅评论实时更新
+    subscribeToCommentsRealtime(postId, callback, limit = 20) {
+        if (!window.firebaseDB || !window.firebaseModules) {
+            console.warn('⚠️ Firebase未就绪,无法订阅评论实时更新');
+            return null;
+        }
+
+        try {
+            const { collection, query, where, orderBy, limit: firestoreLimit, onSnapshot } = window.firebaseModules;
+            const commentsRef = collection(window.firebaseDB, 'community_comments');
+
+            // 统一转为字符串类型
+            const postIdStr = postId.toString();
+            const q = query(
+                commentsRef,
+                where('postId', '==', postIdStr),
+                orderBy('createdAt', 'desc'),
+                firestoreLimit(limit)
+            );
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const comments = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    comments.push({
+                        id: doc.id,
+                        username: data.username,
+                        avatar: data.avatar,
+                        time: this.formatTime(data.createdAt),
+                        content: data.content
+                    });
+                });
+
+                console.log(`🔄 实时更新: ${comments.length} 条评论`);
+                callback(comments);
+            }, (error) => {
+                console.error('❌ 评论实时监听错误:', error);
+            });
+
+            this.unsubscribers.comments = unsubscribe;
+            return unsubscribe;
+        } catch (error) {
+            console.error('❌ 订阅评论实时更新失败:', error);
+            return null;
+        }
+    },
+
+    // 取消评论订阅
+    unsubscribeComments() {
+        if (this.unsubscribers.comments) {
+            this.unsubscribers.comments();
+            this.unsubscribers.comments = null;
+            console.log('✅ 已取消评论实时监听');
+        }
+    },
+
     // 取消所有订阅
     unsubscribeAll() {
         if (this.unsubscribers.posts) {
@@ -4032,6 +4114,11 @@ const CommunityManager = {
             this.unsubscribers.teams();
             this.unsubscribers.teams = null;
             console.log('✅ 已取消团队实时监听');
+        }
+        if (this.unsubscribers.comments) {
+            this.unsubscribers.comments();
+            this.unsubscribers.comments = null;
+            console.log('✅ 已取消评论实时监听');
         }
     }
 };
@@ -4072,14 +4159,14 @@ const MOCK_POSTS = [
 
 // 模拟评论数据
 const MOCK_COMMENTS = {
-    1: [
+    "1": [
         { id: 1, username: '山地飞侠', avatar: '🏔️', time: '1小时前', content: '太厉害了！我也想挑战50公里！' },
         { id: 2, username: '电动新手', avatar: '🔰', time: '1小时前', content: '请问用的是哪款车型？续航真的这么好吗？' },
         { id: 3, username: '环保骑士', avatar: '🌱', time: '30分钟前', content: '骑行不仅健康还环保，支持！' },
         { id: 4, username: '骑行达人', avatar: '🚴', time: '20分钟前', content: '我用的是LX1，续航120公里，今天还剩30%电量。' },
         { id: 5, username: '城市探索者', avatar: '🗺️', time: '10分钟前', content: '下次一起组队骑行吧！' }
     ],
-    2: [
+    "2": [
         { id: 1, username: '早起鸟', avatar: '🐦', time: '4小时前', content: '我可以！正好明天休息' },
         { id: 2, username: '西湖常客', avatar: '🏞️', time: '3小时前', content: '西湖早上7点人还不多，景色超美' },
         { id: 3, username: '周末骑士', avatar: '⚡', time: '2小时前', content: '算我一个！' },
@@ -4089,7 +4176,7 @@ const MOCK_COMMENTS = {
         { id: 7, username: '体能教练', avatar: '💪', time: '20分钟前', content: '记得做好热身运动哦' },
         { id: 8, username: '装备党', avatar: '🎒', time: '10分钟前', content: '建议带上水和防晒霜' }
     ],
-    3: [
+    "3": [
         { id: 1, username: '成就猎人', avatar: '🏆', time: '昨天', content: '恭喜！我也在冲这个成就' },
         { id: 2, username: '数据狂魔', avatar: '📊', time: '昨天', content: '120公里是个好成绩！' },
         { id: 3, username: '竞速玩家', avatar: '🏁', time: '昨天', content: '加油！下个目标是千里之行！' },
@@ -4726,20 +4813,68 @@ function openPostDetail(postId) {
         likeBtn.classList.remove('liked');
     }
 
-    // 渲染评论
-    renderPostComments(postId);
+    // 订阅该帖子的评论实时更新
+    CommunityManager.subscribeToCommentsRealtime(postId, (comments) => {
+        renderPostCommentsSync(comments);
+    });
 
-    // 显示模态窗口
-    document.getElementById('postDetailModal').classList.remove('hidden');
+    // 显示全屏页面
+    const postDetailScreen = document.getElementById('postDetailScreen');
+    postDetailScreen.classList.remove('hidden');
+
+    // 隐藏底部导航栏
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (bottomNav) {
+        bottomNav.style.display = 'none';
+    }
 }
 
 // 关闭帖子详情
 function closePostDetail() {
-    document.getElementById('postDetailModal').classList.add('hidden');
+    const postDetailScreen = document.getElementById('postDetailScreen');
+    postDetailScreen.classList.add('hidden');
     currentPost = null;
+
+    // 取消评论实时监听
+    CommunityManager.unsubscribeComments();
+
+    // 显示底部导航栏
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (bottomNav) {
+        bottomNav.style.display = 'flex';
+    }
 }
 
 // 渲染评论列表
+// 渲染帖子评论（同步版本，用于实时监听回调）
+function renderPostCommentsSync(comments) {
+    const commentsList = document.getElementById('commentsList');
+    const commentsCountText = document.getElementById('commentsCountText');
+
+    if (!commentsList) return;
+
+    commentsCountText.textContent = `${comments.length}条`;
+
+    if (comments.length === 0) {
+        commentsList.innerHTML = '<div class="no-comments">暂无评论，快来抢沙发吧~</div>';
+        return;
+    }
+
+    commentsList.innerHTML = comments.map(comment => `
+        <div class="comment-item">
+            <div class="comment-avatar">${comment.avatar}</div>
+            <div class="comment-content">
+                <div class="comment-header">
+                    <span class="comment-username">${comment.username}</span>
+                    <span class="comment-time">${comment.time}</span>
+                </div>
+                <div class="comment-text">${comment.content}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 渲染帖子评论（异步版本，从Firebase加载）
 async function renderPostComments(postId) {
     const commentsList = document.getElementById('commentsList');
     const commentsCountText = document.getElementById('commentsCountText');
@@ -4747,7 +4882,7 @@ async function renderPostComments(postId) {
     if (!commentsList) return;
 
     // 从Firebase加载评论
-    const comments = await CommunityManager.loadComments(postId);
+    const { comments } = await CommunityManager.loadComments(postId);
     commentsCountText.textContent = `${comments.length}条`;
 
     if (comments.length === 0) {
@@ -4865,31 +5000,17 @@ async function sendComment() {
     // 保存到Firebase
     const result = await CommunityManager.saveComment(currentPost.id, newComment);
 
-    if (result.success || !AppState.isLoggedIn) {
-        // Firebase成功或未登录(使用本地数据)
-        // 添加到评论列表
-        if (!MOCK_COMMENTS[currentPost.id]) {
-            MOCK_COMMENTS[currentPost.id] = [];
-        }
-        MOCK_COMMENTS[currentPost.id].unshift(newComment);
-
-        // 更新帖子评论数
-        const posts = AppState.communityPosts.length > 0 ? AppState.communityPosts : MOCK_POSTS;
-        const post = posts.find(p => p.id === currentPost.id);
-        if (post) {
-            post.comments++;
-            document.getElementById('postDetailCommentCount').textContent = post.comments;
-        }
-
-        // 重新渲染评论列表
-        await renderPostComments(currentPost.id);
+    if (result.success) {
+        // 评论保存成功，由实时监听自动更新UI
+        console.log('✅ 评论发送成功');
 
         // 清空输入框
         commentInput.value = '';
-
-        // 更新帖子列表
-        renderPosts();
+    } else if (!AppState.isLoggedIn) {
+        // 未登录，提示用户
+        alert('请先登录后再评论');
     } else {
+        // 保存失败
         console.error('❌ 评论保存失败');
         alert('评论发送失败，请稍后重试');
     }
@@ -4898,7 +5019,7 @@ async function sendComment() {
 // 初始化帖子详情功能
 function initPostDetail() {
     // 关闭按钮
-    const closeBtn = document.getElementById('closePostDetailModal');
+    const closeBtn = document.getElementById('closePostDetailBtn');
     if (closeBtn) {
         closeBtn.addEventListener('click', closePostDetail);
     }
@@ -4921,16 +5042,6 @@ function initPostDetail() {
         commentInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 sendComment();
-            }
-        });
-    }
-
-    // 点击背景关闭
-    const modal = document.getElementById('postDetailModal');
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closePostDetail();
             }
         });
     }
@@ -6212,6 +6323,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 console.log('🔐 Firebase认证状态: 未登录');
+                // 确保底部导航栏隐藏
+                const bottomNav = document.getElementById('bottomNav');
+                if (bottomNav) {
+                    bottomNav.classList.add('hidden');
+                    bottomNav.style.display = 'none';
+                }
             }
         });
 

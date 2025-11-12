@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 用户资料 - 所有人可读，但只能写入自己的资料
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+
+      // 用户的骑行记录 - 只有所有者可以读写
+      match /rides/{rideId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // 社区帖子 - 已登录用户可以创建，所有人可以读取
+    match /community_posts/{postId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      // 作者可以完全控制自己的帖子
+      allow update, delete: if request.auth != null
+                           && resource.data.userId == request.auth.uid;
+      // 任何登录用户可以更新点赞和评论计数
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['likes', 'likedBy', 'comments', 'updatedAt']);
+    }
+
+    // 社区路线 - 已登录用户可以创建，所有人可以读取
+    match /community_routes/{routeId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      // 作者可以完全控制自己的路线
+      allow update, delete: if request.auth != null
+                           && resource.data.userId == request.auth.uid;
+      // 任何登录用户可以更新点赞和评论计数
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['likes', 'likedBy', 'comments', 'updatedAt']);
+    }
+
+    // 社区团队 - 已登录用户可以创建，所有人可以读取
+    match /community_teams/{teamId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      // 作者可以完全控制自己的团队
+      allow update, delete: if request.auth != null
+                           && resource.data.userId == request.auth.uid;
+      // 任何登录用户可以更新点赞和评论计数
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                       .hasOnly(['likes', 'likedBy', 'comments', 'updatedAt']);
+    }
+
+    // 社区评论 - 已登录用户可以创建，所有人可以读取
+    match /community_comments/{commentId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null
+                           && resource.data.userId == request.auth.uid;
+    }
+  }
+}

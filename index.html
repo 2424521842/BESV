@@ -1134,63 +1134,67 @@
         </div>
     </div>
 
-    <!-- 帖子详情窗口 -->
-    <div id="postDetailModal" class="modal hidden">
-        <div class="modal-content post-detail-modal">
-            <div class="modal-header">
-                <button class="btn-back" id="closePostDetailModal">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-                    </svg>
-                    返回
-                </button>
-                <h3 class="modal-title">动态详情</h3>
-                <div style="width: 60px;"></div>
-            </div>
-            <div class="modal-body post-detail-body">
-                <!-- 帖子详情 -->
-                <div class="post-detail-content">
-                    <div class="post-detail-header">
-                        <div class="post-avatar" id="postDetailAvatar">👤</div>
-                        <div class="post-user-info">
-                            <div class="post-username" id="postDetailUsername">用户名</div>
-                            <div class="post-time" id="postDetailTime">时间</div>
-                        </div>
-                    </div>
-                    <div class="post-detail-text" id="postDetailText">帖子内容...</div>
-                    <div class="post-detail-actions">
-                        <button class="post-action-btn like-btn" id="postDetailLikeBtn">
-                            <span class="action-icon">👍</span>
-                            <span class="action-text" id="postDetailLikes">0</span>
-                        </button>
-                        <button class="post-action-btn comment-btn">
-                            <span class="action-icon">💬</span>
-                            <span class="action-text" id="postDetailCommentCount">0</span>
-                        </button>
-                        <button class="post-action-btn share-btn">
-                            <span class="action-icon">↗️</span>
-                            <span class="action-text">分享</span>
-                        </button>
+    <!-- 帖子详情全屏页面 -->
+    <div id="postDetailScreen" class="post-detail-screen hidden">
+        <!-- 顶部导航栏 -->
+        <div class="post-detail-header-bar">
+            <button class="post-detail-back-btn" id="closePostDetailBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <h3 class="post-detail-title">动态详情</h3>
+            <button class="post-detail-more-btn" id="postDetailMoreBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 内容滚动区 -->
+        <div class="post-detail-content-wrapper">
+            <!-- 帖子详情 -->
+            <div class="post-detail-content">
+                <div class="post-detail-user">
+                    <div class="post-avatar" id="postDetailAvatar">👤</div>
+                    <div class="post-user-info">
+                        <div class="post-username" id="postDetailUsername">用户名</div>
+                        <div class="post-time" id="postDetailTime">时间</div>
                     </div>
                 </div>
-
-                <!-- 评论区 -->
-                <div class="comments-section">
-                    <div class="comments-header">
-                        <h4 class="comments-title">全部评论</h4>
-                        <span class="comments-count" id="commentsCountText">0条</span>
-                    </div>
-                    <div class="comments-list" id="commentsList">
-                        <!-- 评论将通过JS动态生成 -->
-                    </div>
-                </div>
-
-                <!-- 评论输入框 -->
-                <div class="comment-input-section">
-                    <input type="text" class="comment-input" id="commentInput" placeholder="说点什么...">
-                    <button class="btn-send-comment" id="sendCommentBtn">发送</button>
+                <div class="post-detail-text" id="postDetailText">帖子内容...</div>
+                <div class="post-detail-actions">
+                    <button class="post-action-btn like-btn" id="postDetailLikeBtn">
+                        <span class="action-icon">👍</span>
+                        <span class="action-text" id="postDetailLikes">0</span>
+                    </button>
+                    <button class="post-action-btn comment-btn">
+                        <span class="action-icon">💬</span>
+                        <span class="action-text" id="postDetailCommentCount">0</span>
+                    </button>
+                    <button class="post-action-btn share-btn">
+                        <span class="action-icon">↗️</span>
+                        <span class="action-text">分享</span>
+                    </button>
                 </div>
             </div>
+
+            <!-- 评论区 -->
+            <div class="comments-section">
+                <div class="comments-header">
+                    <h4 class="comments-title">全部评论</h4>
+                    <span class="comments-count" id="commentsCountText">0条</span>
+                </div>
+                <div class="comments-list" id="commentsList">
+                    <!-- 评论将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部评论输入框 -->
+        <div class="comment-input-section">
+            <input type="text" class="comment-input" id="commentInput" placeholder="说点什么...">
+            <button class="btn-send-comment" id="sendCommentBtn">发送</button>
         </div>
     </div>
 
@@ -1438,15 +1442,17 @@
                 const splashScreen = document.getElementById('splashScreen');
                 const loginScreen = document.getElementById('loginScreen');
                 const mainContent = document.getElementById('mainContent');
+                const bottomNav = document.querySelector('.bottom-nav');
 
                 console.log('⏰ 超时保护触发，检查页面状态...');
                 console.log('Splash hidden:', splashScreen?.classList.contains('hidden'));
                 console.log('Login hidden:', loginScreen?.classList.contains('hidden'));
                 console.log('Main hidden:', mainContent?.classList.contains('hidden'));
+                console.log('BottomNav hidden:', bottomNav?.classList.contains('hidden'));
 
                 // 如果启动页面还在显示，强制隐藏
                 if (splashScreen && !splashScreen.classList.contains('hidden')) {
-                    console.warn('⚠️ 启动页面超时，强制跳转到登录页面');
+                    console.warn('⚠️ 启动页面超时，强制跳转');
                     splashScreen.classList.add('hidden');
 
                     // 检查是否已登录
@@ -1454,10 +1460,11 @@
                         console.log('✅ 已登录，显示主应用');
                         loginScreen?.classList.add('hidden');
                         mainContent?.classList.remove('hidden');
-                        // 底部导航栏将由 showMainApp() 函数统一管理
+                        bottomNav?.classList.remove('hidden');
                     } else {
                         console.log('❌ 未登录，显示登录页面');
                         loginScreen?.classList.remove('hidden');
+                        bottomNav?.classList.add('hidden');
                     }
                 }
             }, 3000);
