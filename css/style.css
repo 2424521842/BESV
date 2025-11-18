@@ -6550,91 +6550,76 @@ body.light-mode .riding-data-panel {
     gap: 16px;
 }
 
-.ride-history-card {
-    background: var(--card-bg);
-    border-radius: 16px;
-    padding: 16px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.ride-history-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-}
-
-.ride-card-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.ride-card-icon {
-    font-size: 32px;
-    margin-right: 12px;
-}
-
-.ride-card-info {
-    flex: 1;
-}
-
-.ride-card-title {
-    font-weight: 600;
-    font-size: 16px;
-    margin-bottom: 4px;
-}
-
-.ride-card-date {
-    font-size: 13px;
-    color: var(--text-light);
-}
-
-.ride-card-stats {
-    display: flex;
-    justify-content: space-around;
-    padding: 12px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    margin-bottom: 12px;
-}
-
-.ride-card-stat {
+.ride-history-list {
     display: flex;
     flex-direction: column;
+    gap: 8px;
+}
+
+/* 骑行列表项 - 简洁双行布局 */
+.ride-list-item {
+    display: flex;
     align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.ride-card-stat .stat-label {
-    font-size: 12px;
-    color: var(--text-light);
-    margin-bottom: 4px;
+.ride-list-item:hover {
+    background: rgba(252, 76, 2, 0.05);
+    transform: translateX(4px);
 }
 
-.ride-card-stat .stat-value {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--primary-color);
-}
-
-.ride-card-preview {
-    height: 120px;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.ride-preview-map {
-    width: 100%;
-    height: 100%;
-}
-
-.map-preview-placeholder {
-    width: 100%;
-    height: 100%;
+/* 左侧圆形图标 */
+.ride-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.05);
-    font-size: 40px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+/* 中间信息区 */
+.ride-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ride-info-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.ride-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.ride-time {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.ride-info-bottom {
+    font-size: 13px;
+    color: var(--text-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* 骑行详情模态窗 */

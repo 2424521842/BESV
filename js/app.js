@@ -1351,56 +1351,78 @@ function displayRidesList(rides) {
     console.log(`✅ 显示了 ${rides.length} 条骑行记录`);
 }
 
+// 根据距离获取图标颜色
+function getRideIconColor(distance) {
+    if (distance < 5) return '#4A90E2';  // 蓝色：短距离
+    if (distance < 10) return '#50C878'; // 绿色：中距离
+    return '#FF6B35';  // 橙色：长距离
+}
+
+// 格式化骑行时间为具体时间
+function formatRideTime(timestamp) {
+    const now = new Date();
+    const rideDate = new Date(timestamp);
+
+    // 计算天数差
+    const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const rideDateOnly = new Date(rideDate.getFullYear(), rideDate.getMonth(), rideDate.getDate());
+    const diffDays = Math.floor((nowDate - rideDateOnly) / (1000 * 60 * 60 * 24));
+
+    // 格式化时间
+    const timeStr = `${String(rideDate.getHours()).padStart(2, '0')}:${String(rideDate.getMinutes()).padStart(2, '0')}`;
+
+    if (diffDays === 0) {
+        return `今天 ${timeStr}`;
+    } else if (diffDays === 1) {
+        return `昨天 ${timeStr}`;
+    } else {
+        // 超过1天，显示月-日格式
+        return `${rideDate.getMonth() + 1}-${rideDate.getDate()}`;
+    }
+}
+
 // 创建单个骑行记录卡片
 function createRideCard(ride, index) {
     const card = document.createElement('div');
-    card.className = 'ride-history-card';
+    card.className = 'ride-list-item';
     card.dataset.rideId = ride.id;
 
-    // 格式化日期
-    let date;
+    // 获取时间戳
+    let timestamp;
     if (ride.createdAt && ride.createdAt.seconds) {
         // Firestore Timestamp
-        date = new Date(ride.createdAt.seconds * 1000);
+        timestamp = ride.createdAt.seconds * 1000;
     } else if (ride.createdAt) {
-        date = new Date(ride.createdAt);
+        timestamp = ride.createdAt;
     } else {
-        date = new Date();
+        timestamp = Date.now();
     }
-
-    const dateStr = `${date.getMonth() + 1}月${date.getDate()}日`;
-    const timeStr = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
     // 确保数据有效
     const distance = ride.distance || 0;
     const duration = ride.duration || 0;
     const avgSpeed = ride.avgSpeed || 0;
+    const calories = ride.calories || 0;
 
+    // 获取图标颜色
+    const iconColor = getRideIconColor(distance);
+
+    // 格式化时间
+    const formattedTime = formatRideTime(timestamp);
+
+    // 格式化时长
+    const durationStr = formatDuration(duration);
+
+    // 构建卡片HTML（双行布局）
     card.innerHTML = `
-        <div class="ride-card-header">
-            <div class="ride-card-icon">🚴</div>
-            <div class="ride-card-info">
-                <div class="ride-card-title">骑行 #${index + 1}</div>
-                <div class="ride-card-date">${dateStr} ${timeStr}</div>
+        <div class="ride-icon" style="background: ${iconColor};">🚴</div>
+        <div class="ride-info">
+            <div class="ride-info-top">
+                <span class="ride-title">骑行 #${index + 1}</span>
+                <span class="ride-time">${formattedTime}</span>
             </div>
-        </div>
-        <div class="ride-card-stats">
-            <div class="ride-card-stat">
-                <span class="stat-label">距离</span>
-                <span class="stat-value">${distance.toFixed(2)} km</span>
-            </div>
-            <div class="ride-card-stat">
-                <span class="stat-label">时长</span>
-                <span class="stat-value">${formatDuration(duration)}</span>
-            </div>
-            <div class="ride-card-stat">
-                <span class="stat-label">均速</span>
-                <span class="stat-value">${avgSpeed.toFixed(1)} km/h</span>
-            </div>
-        </div>
-        <div class="ride-card-preview">
-            <div class="ride-preview-map" id="preview-map-${ride.id}">
-                <div class="map-preview-placeholder">🗺️</div>
+            <div class="ride-info-bottom">
+                ${distance.toFixed(1)}km · ${durationStr} · ${avgSpeed.toFixed(1)}km/h · ${calories}kcal
             </div>
         </div>
     `;
