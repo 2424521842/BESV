@@ -6278,6 +6278,18 @@ function updateDevicePage() {
         if (connectedDeviceName) {
             connectedDeviceName.textContent = AppState.connectedDevice.name;
         }
+
+        // 更新设备详情信息
+        const deviceModel = document.getElementById('deviceModel');
+        const deviceBattery = document.getElementById('deviceBattery');
+
+        if (deviceModel) {
+            deviceModel.textContent = AppState.connectedDevice.name;
+        }
+
+        if (deviceBattery) {
+            deviceBattery.textContent = AppState.connectedDevice.battery + '%';
+        }
     } else {
         // 显示未连接状态 - 显示车型选择
         connectedSection.classList.add('hidden');
