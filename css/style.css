@@ -5306,6 +5306,23 @@ body::after {
     padding: 20px;
 }
 
+/* 响应式布局：大屏幕三列 */
+@media (min-width: 768px) {
+    .bike-models-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+}
+
+/* 响应式布局：小屏幕单列 */
+@media (max-width: 480px) {
+    .bike-models-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 15px;
+    }
+}
+
 .bike-model-card {
     background: var(--bg-card);
     border: 2px solid var(--border-secondary);
@@ -5348,10 +5365,10 @@ body::after {
 
 /* 车型卡片图片样式 */
 .bike-model-image {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: 120px;
     object-fit: contain;
-    object-position: center center;
     display: block;
     margin-left: auto;
     margin-right: auto;
