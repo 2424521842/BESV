@@ -6136,7 +6136,8 @@ function pairDevice(model, deviceId) {
             nameKey: model.nameKey,
             model: model,
             deviceId: deviceId,
-            battery: model.battery,
+            battery: 85,
+            batteryCapacity: model.battery,
             range: model.range,
             serial: 'SN' + Date.now().toString().substr(-8),
             pairedAt: Date.now(),
@@ -6245,7 +6246,7 @@ function updateRidePageWithDevice(device) {
     if (device) {
         // 显示设备信息
         batteryLevel.textContent = device.battery + '%';
-        batteryStatus.textContent = `${device.model.name} · 预计续航 ${device.range}km`;
+        batteryStatus.textContent = `${device.name} · 预计续航 ${device.range}km`;
         batteryBarFill.style.width = device.battery + '%';
 
         // 更新AppState
