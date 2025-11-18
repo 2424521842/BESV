@@ -111,67 +111,270 @@ const SHOP_ITEMS = [
     { id: 'elec_light', nameKey: 'item_elec_light', type: 'product', price: 5000, icon: '💡', descKey: 'item_elec_light_desc', stock: 60 }
 ];
 
-// BESV车型数据库
+// BESV车型数据库 - 18款真实车型
 const BESV_MODELS = [
+    // J系列 - 运动公路系列 (4款)
     {
         id: 'jf1',
         nameKey: 'model_jf1',
         typeKey: 'model_jf1_type',
+        series: 'J',
+        category: 'city',
         icon: '🏙️',
+        image: 'images/bike/J/JF1.webp',
         maxSpeed: 25,
         range: 80,
-        battery: 85,
+        battery: 252,
+        weight: 16.3,
         descKey: 'model_jf1_desc'
     },
     {
         id: 'jr1',
         nameKey: 'model_jr1',
         typeKey: 'model_jr1_type',
+        series: 'J',
+        category: 'sport',
         icon: '⚡',
-        maxSpeed: 35,
-        range: 70,
-        battery: 88,
+        image: 'images/bike/J/JR1.webp',
+        maxSpeed: 25,
+        range: 80,
+        battery: 252,
+        weight: 15.7,
         descKey: 'model_jr1_desc'
     },
     {
-        id: 'trs',
-        nameKey: 'model_trs',
-        typeKey: 'model_trs_type',
-        icon: '⛰️',
-        maxSpeed: 30,
-        range: 65,
-        battery: 90,
-        descKey: 'model_trs_desc'
+        id: 'jg1',
+        nameKey: 'model_jg1',
+        typeKey: 'model_jg1_type',
+        series: 'J',
+        category: 'sport',
+        icon: '🚵',
+        image: 'images/bike/J/JG1.webp',
+        maxSpeed: 25,
+        range: 75,
+        battery: 252,
+        weight: 15.8,
+        descKey: 'model_jg1_desc'
     },
+    {
+        id: 'jgr1',
+        nameKey: 'model_jgr1',
+        typeKey: 'model_jgr1_type',
+        series: 'J',
+        category: 'sport',
+        icon: '🏆',
+        image: 'images/bike/J/JGR1,1.webp',
+        maxSpeed: 25,
+        range: 90,
+        battery: 360,
+        weight: 17.3,
+        descKey: 'model_jgr1_desc'
+    },
+
+    // CF系列 - 城市优雅系列 (2款)
+    {
+        id: 'cf1_lena',
+        nameKey: 'model_cf1_lena',
+        typeKey: 'model_cf1_lena_type',
+        series: 'CF',
+        category: 'city',
+        icon: '💎',
+        image: 'images/bike/CF/CF1 LENA.webp',
+        maxSpeed: 25,
+        range: 80,
+        battery: 252,
+        weight: 21.5,
+        descKey: 'model_cf1_lena_desc'
+    },
+    {
+        id: 'cf1_lino',
+        nameKey: 'model_cf1_lino',
+        typeKey: 'model_cf1_lino_type',
+        series: 'CF',
+        category: 'city',
+        icon: '✨',
+        image: 'images/bike/CF/CF1 LINO.webp',
+        maxSpeed: 25,
+        range: 90,
+        battery: 378,
+        weight: 22,
+        descKey: 'model_cf1_lino_desc'
+    },
+
+    // PS系列 - 折叠便携系列 (4款)
     {
         id: 'psa1',
         nameKey: 'model_psa1',
         typeKey: 'model_psa1_type',
+        series: 'PS',
+        category: 'folding',
         icon: '📦',
+        image: 'images/bike/PS/PSA1.webp',
         maxSpeed: 25,
         range: 60,
-        battery: 82,
+        battery: 252,
+        weight: 18.6,
         descKey: 'model_psa1_desc'
     },
     {
-        id: 'cf1',
-        nameKey: 'model_cf1',
-        typeKey: 'model_cf1_type',
-        icon: '💎',
-        maxSpeed: 32,
+        id: 'psa2',
+        nameKey: 'model_psa2',
+        typeKey: 'model_psa2_type',
+        series: 'PS',
+        category: 'folding',
+        icon: '🎯',
+        image: 'images/bike/PS/PSA2.webp',
+        maxSpeed: 25,
         range: 90,
-        battery: 92,
-        descKey: 'model_cf1_desc'
+        battery: 382,
+        weight: 19.6,
+        descKey: 'model_psa2_desc'
     },
     {
-        id: 'lx1',
-        nameKey: 'model_lx1',
-        typeKey: 'model_lx1_type',
-        icon: '🔋',
-        maxSpeed: 28,
+        id: 'psf1',
+        nameKey: 'model_psf1',
+        typeKey: 'model_psf1_type',
+        series: 'PS',
+        category: 'folding',
+        icon: '🎒',
+        image: 'images/bike/PS/PSF1.webp',
+        maxSpeed: 25,
+        range: 70,
+        battery: 378,
+        weight: 18.3,
+        descKey: 'model_psf1_desc'
+    },
+    {
+        id: 'psf2',
+        nameKey: 'model_psf2',
+        typeKey: 'model_psf2_type',
+        series: 'PS',
+        category: 'folding',
+        icon: '💼',
+        image: 'images/bike/PS/PSF2.webp',
+        maxSpeed: 25,
+        range: 95,
+        battery: 382,
+        weight: 18.9,
+        descKey: 'model_psf2_desc'
+    },
+
+    // TR系列 - 山地越野系列 (2款)
+    {
+        id: 'trs1_3',
+        nameKey: 'model_trs1_3',
+        typeKey: 'model_trs1_3_type',
+        series: 'TR',
+        category: 'mountain',
+        icon: '⛰️',
+        image: 'images/bike/TR/TRS1.3.webp',
+        maxSpeed: 25,
         range: 120,
-        battery: 95,
-        descKey: 'model_lx1_desc'
+        battery: 630,
+        weight: 24,
+        descKey: 'model_trs1_3_desc'
+    },
+    {
+        id: 'trx_urban',
+        nameKey: 'model_trx_urban',
+        typeKey: 'model_trx_urban_type',
+        series: 'TR',
+        category: 'mountain',
+        icon: '🏔️',
+        image: 'images/bike/TR/TRX URBAN 1.3.webp',
+        maxSpeed: 25,
+        range: 110,
+        battery: 630,
+        weight: 26.6,
+        descKey: 'model_trx_urban_desc'
+    },
+
+    // SMALO系列 - AI智能系列 (2款)
+    {
+        id: 'lx2',
+        nameKey: 'model_lx2',
+        typeKey: 'model_lx2_type',
+        series: 'SMALO',
+        category: 'city',
+        icon: '🔋',
+        image: 'images/bike/SMALO/LX2.webp',
+        maxSpeed: 32,
+        range: 119,
+        battery: 504,
+        weight: 23,
+        descKey: 'model_lx2_desc'
+    },
+    {
+        id: 'px2',
+        nameKey: 'model_px2',
+        typeKey: 'model_px2_type',
+        series: 'SMALO',
+        category: 'folding',
+        icon: '🤖',
+        image: 'images/bike/SMALO/PX2.webp',
+        maxSpeed: 32,
+        range: 80,
+        battery: 365,
+        weight: 21.4,
+        descKey: 'model_px2_desc'
+    },
+
+    // VOTANI系列 - 荷兰城市系列 (4款)
+    {
+        id: 'f3',
+        nameKey: 'model_f3',
+        typeKey: 'model_f3_type',
+        series: 'VOTANI',
+        category: 'folding',
+        icon: '🚲',
+        image: 'images/bike/VOTANI/F3.webp',
+        maxSpeed: 25,
+        range: 70,
+        battery: 252,
+        weight: 20.8,
+        descKey: 'model_f3_desc'
+    },
+    {
+        id: 'h3',
+        nameKey: 'model_h3',
+        typeKey: 'model_h3_type',
+        series: 'VOTANI',
+        category: 'city',
+        icon: '🧺',
+        image: 'images/bike/VOTANI/H3.webp',
+        maxSpeed: 25,
+        range: 80,
+        battery: 252,
+        weight: 22,
+        descKey: 'model_h3_desc'
+    },
+    {
+        id: 'q3',
+        nameKey: 'model_q3',
+        typeKey: 'model_q3_type',
+        series: 'VOTANI',
+        category: 'city',
+        icon: '🌷',
+        image: 'images/bike/VOTANI/Q3.webp',
+        maxSpeed: 25,
+        range: 80,
+        battery: 252,
+        weight: 23,
+        descKey: 'model_q3_desc'
+    },
+    {
+        id: 'q5',
+        nameKey: 'model_q5',
+        typeKey: 'model_q5_type',
+        series: 'VOTANI',
+        category: 'city',
+        icon: '🌸',
+        image: 'images/bike/VOTANI/Q5.webp',
+        maxSpeed: 25,
+        range: 86,
+        battery: 360,
+        weight: 23.1,
+        descKey: 'model_q5_desc'
     }
 ];
 
@@ -972,14 +1175,13 @@ function unlockAchievement(achievement) {
 // 显示成就通知
 function showAchievementNotification(achievement, reward = 100) {
     const t = i18n[AppState.settings.preferences.language] || i18n.zh;
-    const unlockTitle = AppState.settings.preferences.language === 'en' ? 'Achievement Unlocked!' : '成就解锁！';
 
     const notification = document.createElement('div');
     notification.className = 'achievement-notification';
     notification.innerHTML = `
         <div class="notification-icon">${achievement.icon}</div>
         <div class="notification-content">
-            <div class="notification-title">${unlockTitle}</div>
+            <div class="notification-title">${t.achievement_unlocked_title}</div>
             <div class="notification-text">${t[achievement.nameKey]}</div>
             <div class="notification-reward">💎 +${reward}</div>
         </div>
@@ -1415,6 +1617,15 @@ const i18n = {
         device_searching: '正在搜索设备...',
         device_backToModels: '返回车型选择',
         device_pairing: '正在配对...',
+        device_pair: '配对',
+        device_reconnect: '重新连接',
+        device_lastConnected: '上次连接',
+        device_noResults: '未找到匹配的车型',
+        device_showcase_title: '热门车型推荐',
+        device_showcase_subtitle: '精选4款明星产品',
+        device_spec_battery: '电池',
+        device_spec_weight: '重量',
+        device_spec_range: '续航',
         device_besvModels: 'BESV 车型',
         device_terrainBike: '全地形山地车',
         device_terrainDesc: '适合越野和山地骑行',
@@ -1432,6 +1643,19 @@ const i18n = {
         profile_signIn: '每日签到',
         profile_leaderboard: '本周排行榜',
         profile_you: '你',
+
+        // 排行榜
+        leaderboard_title: '排行榜',
+        leaderboard_weekly: '本周排行',
+        leaderboard_total: '总榜',
+        leaderboard_weeklyRank: '本周排名',
+        leaderboard_totalRank: '总榜排名',
+        leaderboard_yourRank: '你的排名',
+        leaderboard_notRanked: '开始骑行，冲击排行榜！',
+        leaderboard_noData: '暂无排行数据',
+        leaderboard_loadError: '加载失败，请稍后重试',
+        leaderboard_rank: '第 {rank} 名',
+        leaderboard_me: '我',
 
         // 设置页面
         settings_title: '设置',
@@ -1554,6 +1778,7 @@ const i18n = {
         achievement_locked: '未解锁',
         achievement_badges: '成就勋章',
         achievement_count: '已解锁',
+        achievement_unlocked_title: '成就解锁！',
 
         // 设备页面
         device_cityCommuter: '城市通勤车',
@@ -1608,6 +1833,8 @@ const i18n = {
         shop_price: '价格:',
         shop_balance: '当前余额:',
         shop_confirm: '确认购买',
+        shop_stock: '库存:',
+        shop_already_owned: '您已拥有该商品!',
 
         // 签到
         signIn_title: '📅 每日签到',
@@ -1730,25 +1957,87 @@ const i18n = {
         item_elec_computer_desc: '智能码表',
         item_elec_light_desc: '前后车灯',
 
-        // 车型
+        // 车型 - 18款BESV真实车型
+        // J系列 (4款)
         model_jf1: 'JF1',
         model_jr1: 'JR1',
-        model_trs: 'TRS',
-        model_psa1: 'PSA1',
-        model_cf1: 'CF1',
-        model_lx1: 'LX1',
+        model_jg1: 'JG1',
+        model_jgr1: 'JGR1.1',
         model_jf1_type: '城市通勤',
         model_jr1_type: '运动竞速',
-        model_trs_type: '山地越野',
-        model_psa1_type: '折叠便携',
-        model_cf1_type: '碳纤维高端',
-        model_lx1_type: '长续航旗舰',
+        model_jg1_type: '砾石公路',
+        model_jgr1_type: '竞技砾石',
         model_jf1_desc: '轻松穿梭城市，智能通勤首选',
-        model_jr1_desc: '澎湃动力，极致速度体验',
-        model_trs_desc: '征服险峻地形，户外探险利器',
-        model_psa1_desc: '轻巧便携，随时随地出行',
-        model_cf1_desc: '顶级材质，轻量化旗舰',
-        model_lx1_desc: '超长续航，无忧远行',
+        model_jr1_desc: '公路运动，极致速度体验',
+        model_jg1_desc: '多地形适应，砾石探险利器',
+        model_jgr1_desc: '增强性能，竞技级砾石公路车',
+
+        // CF系列 (2款)
+        model_cf1_lena: 'CF1 LENA',
+        model_cf1_lino: 'CF1 LINO',
+        model_cf1_lena_type: '优雅城市',
+        model_cf1_lino_type: '城市精英',
+        model_cf1_lena_desc: '优雅设计，都市女性专属',
+        model_cf1_lino_desc: 'MotoGP工艺，城市精英之选',
+
+        // PS系列 (4款)
+        model_psa1: 'PSA1',
+        model_psa2: 'PSA2',
+        model_psf1: 'PSF1',
+        model_psf2: 'PSF2',
+        model_psa1_type: '紧凑城市',
+        model_psa2_type: 'AI紧凑',
+        model_psf1_type: '折叠便携',
+        model_psf2_type: 'AI折叠',
+        model_psa1_desc: '20寸小轮，城市穿梭灵活',
+        model_psa2_desc: 'AI学习模式，智能骑行体验',
+        model_psf1_desc: '轻巧折叠，随时随地出行',
+        model_psf2_desc: 'AI智能折叠，高端便携之选',
+
+        // TR系列 (2款)
+        model_trs1_3: 'TRS1.3',
+        model_trx_urban: 'TRX URBAN 1.3',
+        model_trs1_3_type: '全避震山地',
+        model_trx_urban_type: '城市山地',
+        model_trs1_3_desc: '全避震系统，征服极限地形',
+        model_trx_urban_desc: '硬尾山地，城市越野两用',
+
+        // SMALO系列 (2款)
+        model_lx2: 'SMALO LX2',
+        model_px2: 'SMALO PX2',
+        model_lx2_type: 'AI长续航',
+        model_px2_type: 'AI便携',
+        model_lx2_desc: 'AI驱动，119km超长续航',
+        model_px2_desc: 'AI智能，20寸便携设计',
+
+        // VOTANI系列 (4款)
+        model_f3: 'VOTANI F3',
+        model_h3: 'VOTANI H3',
+        model_q3: 'VOTANI Q3',
+        model_q5: 'VOTANI Q5',
+        model_f3_type: '荷兰折叠',
+        model_h3_type: '荷兰迷你',
+        model_q3_type: '荷兰城市',
+        model_q5_type: '荷兰舒适',
+        model_f3_desc: '荷兰设计，轻便折叠',
+        model_h3_desc: '经典篮筐，荷兰风情',
+        model_q3_desc: '低跨点设计，优雅舒适',
+        model_q5_desc: '86km续航，家庭出行首选',
+
+        // 车型筛选器
+        filter_all: '全部',
+        filter_city: '城市通勤',
+        filter_sport: '运动竞速',
+        filter_mountain: '山地越野',
+        filter_folding: '折叠便携',
+        search_placeholder: '搜索车型...',
+        series_all: '全部',
+        series_j: 'J系列',
+        series_cf: 'CF系列',
+        series_ps: 'PS系列',
+        series_tr: 'TR系列',
+        series_smalo: 'SMALO',
+        series_votani: 'VOTANI',
 
         // 成就
         achievement_first_ride: '首次骑行',
@@ -1840,6 +2129,15 @@ const i18n = {
         device_searching: 'Searching for devices...',
         device_backToModels: 'Back to Model Selection',
         device_pairing: 'Pairing...',
+        device_pair: 'Pair',
+        device_reconnect: 'Reconnect',
+        device_lastConnected: 'Last Connected',
+        device_noResults: 'No matching models found',
+        device_showcase_title: 'Featured Models',
+        device_showcase_subtitle: 'Top 4 Star Products',
+        device_spec_battery: 'Battery',
+        device_spec_weight: 'Weight',
+        device_spec_range: 'Range',
         device_besvModels: 'BESV Models',
         device_terrainBike: 'All-Terrain Mountain Bike',
         device_terrainDesc: 'Ideal for off-road and mountain riding',
@@ -1857,6 +2155,19 @@ const i18n = {
         profile_signIn: 'Daily Check-in',
         profile_leaderboard: 'Weekly Leaderboard',
         profile_you: 'You',
+
+        // Leaderboard
+        leaderboard_title: 'Leaderboard',
+        leaderboard_weekly: 'This Week',
+        leaderboard_total: 'All Time',
+        leaderboard_weeklyRank: 'Weekly Rank',
+        leaderboard_totalRank: 'Total Rank',
+        leaderboard_yourRank: 'Your Rank',
+        leaderboard_notRanked: 'Start riding to compete on the leaderboard!',
+        leaderboard_noData: 'No ranking data available',
+        leaderboard_loadError: 'Failed to load, please try again',
+        leaderboard_rank: 'Rank #{rank}',
+        leaderboard_me: 'Me',
 
         // Settings Page
         settings_title: 'Settings',
@@ -1979,6 +2290,7 @@ const i18n = {
         achievement_locked: 'Locked',
         achievement_badges: 'Achievement Badges',
         achievement_count: 'Unlocked',
+        achievement_unlocked_title: 'Achievement Unlocked!',
 
         // Device Page
         device_cityCommuter: 'City Commuter',
@@ -2033,6 +2345,8 @@ const i18n = {
         shop_price: 'Price:',
         shop_balance: 'Current Balance:',
         shop_confirm: 'Confirm Purchase',
+        shop_stock: 'Stock:',
+        shop_already_owned: 'You already own this item!',
 
         // Sign In
         signIn_title: '📅 Daily Check-in',
@@ -2155,25 +2469,87 @@ const i18n = {
         item_elec_computer_desc: 'Smart bike computer',
         item_elec_light_desc: 'Front and rear lights',
 
-        // Bike Models
+        // Bike Models - 18 Real BESV Models
+        // J Series (4 models)
         model_jf1: 'JF1',
         model_jr1: 'JR1',
-        model_trs: 'TRS',
-        model_psa1: 'PSA1',
-        model_cf1: 'CF1',
-        model_lx1: 'LX1',
+        model_jg1: 'JG1',
+        model_jgr1: 'JGR1.1',
         model_jf1_type: 'City Commuter',
         model_jr1_type: 'Sport Racing',
-        model_trs_type: 'Mountain Off-road',
-        model_psa1_type: 'Folding Portable',
-        model_cf1_type: 'Carbon Fiber Premium',
-        model_lx1_type: 'Long-Range Flagship',
+        model_jg1_type: 'Gravel Road',
+        model_jgr1_type: 'Performance Gravel',
         model_jf1_desc: 'Easily navigate the city, smart commuting choice',
-        model_jr1_desc: 'Powerful performance, ultimate speed experience',
-        model_trs_desc: 'Conquer rugged terrain, outdoor adventure weapon',
-        model_psa1_desc: 'Light and portable, travel anytime anywhere',
-        model_cf1_desc: 'Top-tier materials, lightweight flagship',
-        model_lx1_desc: 'Ultra-long range, worry-free long rides',
+        model_jr1_desc: 'Road sport, ultimate speed experience',
+        model_jg1_desc: 'Multi-terrain adaptation, gravel adventure weapon',
+        model_jgr1_desc: 'Enhanced performance, competition-level gravel bike',
+
+        // CF Series (2 models)
+        model_cf1_lena: 'CF1 LENA',
+        model_cf1_lino: 'CF1 LINO',
+        model_cf1_lena_type: 'Elegant City',
+        model_cf1_lino_type: 'City Elite',
+        model_cf1_lena_desc: 'Elegant design, exclusive for urban women',
+        model_cf1_lino_desc: 'MotoGP craft, city elite choice',
+
+        // PS Series (4 models)
+        model_psa1: 'PSA1',
+        model_psa2: 'PSA2',
+        model_psf1: 'PSF1',
+        model_psf2: 'PSF2',
+        model_psa1_type: 'Compact City',
+        model_psa2_type: 'AI Compact',
+        model_psf1_type: 'Folding Portable',
+        model_psf2_type: 'AI Folding',
+        model_psa1_desc: '20-inch wheels, agile city commute',
+        model_psa2_desc: 'AI learning mode, smart riding experience',
+        model_psf1_desc: 'Light and foldable, travel anytime anywhere',
+        model_psf2_desc: 'AI smart folding, premium portable choice',
+
+        // TR Series (2 models)
+        model_trs1_3: 'TRS1.3',
+        model_trx_urban: 'TRX URBAN 1.3',
+        model_trs1_3_type: 'Full Suspension MTB',
+        model_trx_urban_type: 'Urban MTB',
+        model_trs1_3_desc: 'Full suspension system, conquer extreme terrain',
+        model_trx_urban_desc: 'Hardtail MTB, urban and off-road dual-use',
+
+        // SMALO Series (2 models)
+        model_lx2: 'SMALO LX2',
+        model_px2: 'SMALO PX2',
+        model_lx2_type: 'AI Long-Range',
+        model_px2_type: 'AI Portable',
+        model_lx2_desc: 'AI-powered, 119km ultra-long range',
+        model_px2_desc: 'AI smart, 20-inch portable design',
+
+        // VOTANI Series (4 models)
+        model_f3: 'VOTANI F3',
+        model_h3: 'VOTANI H3',
+        model_q3: 'VOTANI Q3',
+        model_q5: 'VOTANI Q5',
+        model_f3_type: 'Dutch Folding',
+        model_h3_type: 'Dutch Mini',
+        model_q3_type: 'Dutch City',
+        model_q5_type: 'Dutch Comfort',
+        model_f3_desc: 'Dutch design, lightweight folding',
+        model_h3_desc: 'Classic basket, Dutch charm',
+        model_q3_desc: 'Low step-through, elegant comfort',
+        model_q5_desc: '86km range, family ride choice',
+
+        // Bike Filters
+        filter_all: 'All',
+        filter_city: 'City',
+        filter_sport: 'Sport',
+        filter_mountain: 'Mountain',
+        filter_folding: 'Folding',
+        search_placeholder: 'Search models...',
+        series_all: 'All',
+        series_j: 'J Series',
+        series_cf: 'CF Series',
+        series_ps: 'PS Series',
+        series_tr: 'TR Series',
+        series_smalo: 'SMALO',
+        series_votani: 'VOTANI',
 
         // Achievements
         achievement_first_ride: 'First Ride',
@@ -2366,21 +2742,102 @@ function switchLanguage(lang) {
     }
 
 
-    const bikeShowcaseType = document.querySelectorAll('.bike-showcase-type');
-    bikeShowcaseType.forEach(type => {
-        const text = type.textContent.trim();
-        if (text === '全地形山地车' || text === 'All-Terrain Mountain Bike') {
-            type.textContent = t.device_terrainBike;
+    // 更新热门车型展示卡片（按顺序：JGR1.1, TRX URBAN 1.3, PSF2, SMALO LX2）
+    const bikeShowcaseTypes = document.querySelectorAll('.bike-showcase-type');
+    if (bikeShowcaseTypes.length >= 4) {
+        bikeShowcaseTypes[0].textContent = t.model_jgr1_type;
+        bikeShowcaseTypes[1].textContent = t.model_trx_urban_type;
+        bikeShowcaseTypes[2].textContent = t.model_psf2_type;
+        bikeShowcaseTypes[3].textContent = t.model_lx2_type;
+    }
+
+    const bikeShowcaseDescs = document.querySelectorAll('.bike-showcase-desc');
+    if (bikeShowcaseDescs.length >= 4) {
+        bikeShowcaseDescs[0].textContent = t.model_jgr1_desc;
+        bikeShowcaseDescs[1].textContent = t.model_trx_urban_desc;
+        bikeShowcaseDescs[2].textContent = t.model_psf2_desc;
+        bikeShowcaseDescs[3].textContent = t.model_lx2_desc;
+    }
+
+    // 更新车型系列标签
+    const seriesTabs = document.querySelectorAll('.series-tab .tab-text');
+    seriesTabs.forEach(tab => {
+        const text = tab.textContent.trim();
+        if (text === '全部' || text === 'All') tab.textContent = t.series_all;
+        else if (text === 'J系列' || text === 'J Series') tab.textContent = t.series_j;
+        else if (text === 'CF系列' || text === 'CF Series') tab.textContent = t.series_cf;
+        else if (text === 'PS系列' || text === 'PS Series') tab.textContent = t.series_ps;
+        else if (text === 'TR系列' || text === 'TR Series') tab.textContent = t.series_tr;
+        else if (text === 'SMALO' || text === 'SMALO') tab.textContent = t.series_smalo;
+        else if (text === 'VOTANI' || text === 'VOTANI') tab.textContent = t.series_votani;
+    });
+
+    // 更新类型筛选下拉框选项
+    const categoryFilter = document.getElementById('categoryFilter');
+    if (categoryFilter) {
+        const options = categoryFilter.querySelectorAll('option');
+        options.forEach(option => {
+            const value = option.value;
+            if (value === 'all') option.textContent = t.filter_all;
+            else if (value === 'city') option.textContent = t.filter_city;
+            else if (value === 'sport') option.textContent = t.filter_sport;
+            else if (value === 'mountain') option.textContent = t.filter_mountain;
+            else if (value === 'folding') option.textContent = t.filter_folding;
+        });
+    }
+
+    // 更新搜索框占位符
+    const bikeSearch = document.getElementById('bikeSearch');
+    if (bikeSearch) {
+        bikeSearch.placeholder = t.search_placeholder;
+    }
+
+    // 更新扫描文本
+    const scanText = document.querySelector('.scan-text');
+    if (scanText) {
+        const text = scanText.textContent.trim();
+        if (text === '正在搜索设备...' || text === 'Searching for devices...') {
+            scanText.textContent = t.device_searching;
+        }
+    }
+
+    // 更新配对文本
+    const pairingText = document.querySelector('.pairing-text');
+    if (pairingText) {
+        const text = pairingText.textContent.trim();
+        if (text === '正在配对...' || text === 'Pairing...') {
+            pairingText.textContent = t.device_pairing;
+        }
+    }
+
+    // 更新返回车型选择按钮
+    const backToModelsBtn = document.getElementById('backToModelsBtn');
+    if (backToModelsBtn) {
+        const text = backToModelsBtn.textContent.trim();
+        if (text === '返回车型选择' || text === 'Back to Model Selection') {
+            backToModelsBtn.textContent = t.device_backToModels;
+        }
+    }
+
+    // 更新热门车型推荐标题
+    const showcaseTitles = document.querySelectorAll('.achievements-title');
+    showcaseTitles.forEach(title => {
+        const text = title.textContent.trim();
+        if (text === '热门车型推荐' || text === 'Featured Models') {
+            title.textContent = t.device_showcase_title;
+        } else if (text === '连接历史' || text === 'Connection History') {
+            title.textContent = t.device_connectionHistory;
         }
     });
 
-    const bikeShowcaseDesc = document.querySelectorAll('.bike-showcase-desc');
-    bikeShowcaseDesc.forEach(desc => {
-        const text = desc.textContent.trim();
-        if (text === '适合越野和山地骑行' || text === 'Ideal for off-road and mountain riding') {
-            desc.textContent = t.device_terrainDesc;
+    // 更新热门车型推荐副标题
+    const showcaseSubtitle = document.querySelector('.achievements-subtitle');
+    if (showcaseSubtitle) {
+        const text = showcaseSubtitle.textContent.trim();
+        if (text === '精选4款明星产品' || text === 'Top 4 Star Products') {
+            showcaseSubtitle.textContent = t.device_showcase_subtitle;
         }
-    });
+    }
 
     // 更新个人中心
     const profileTitle = document.querySelector('#profilePage h1');
@@ -2749,6 +3206,42 @@ function switchLanguage(lang) {
             else if (category === 'product') tab.textContent = t.shop_merchandise;
             else if (category === 'unlock') tab.textContent = t.shop_featureUnlocks;
         });
+    }
+
+    // 更新购买确认弹窗
+    const priceLabel = document.querySelector('.price-label');
+    if (priceLabel) {
+        const text = priceLabel.textContent.trim();
+        if (text === '价格:' || text === 'Price:') {
+            priceLabel.textContent = t.shop_price;
+        }
+    }
+
+    const purchaseBalance = document.querySelector('.purchase-balance');
+    if (purchaseBalance) {
+        const span = purchaseBalance.querySelector('span:first-child');
+        if (span) {
+            const text = span.textContent.trim();
+            if (text === '当前余额:' || text === 'Current Balance:') {
+                span.textContent = t.shop_balance + ' ';
+            }
+        }
+    }
+
+    const cancelPurchaseBtn = document.getElementById('cancelPurchaseBtn');
+    if (cancelPurchaseBtn) {
+        const text = cancelPurchaseBtn.textContent.trim();
+        if (text === '取消' || text === 'Cancel') {
+            cancelPurchaseBtn.textContent = t.modal_cancel;
+        }
+    }
+
+    const confirmPurchaseBtn = document.getElementById('confirmPurchaseBtn');
+    if (confirmPurchaseBtn) {
+        const text = confirmPurchaseBtn.textContent.trim();
+        if (text === '确认购买' || text === 'Confirm Purchase') {
+            confirmPurchaseBtn.textContent = t.shop_confirm;
+        }
     }
 
     // 重新渲染带有i18n的内容
@@ -5459,7 +5952,7 @@ function initChatModal() {
 // ========== 设备连接功能 ==========
 
 // 渲染车型选择
-function renderBikeModels() {
+function renderBikeModels(seriesFilter = 'all', categoryFilter = 'all', searchQuery = '') {
     const grid = document.getElementById('bikeModelsGrid');
     if (!grid) return;
 
@@ -5467,18 +5960,118 @@ function renderBikeModels() {
 
     grid.innerHTML = '';
 
-    BESV_MODELS.forEach(model => {
+    // 筛选车型
+    let filteredModels = BESV_MODELS.filter(model => {
+        // 系列筛选
+        if (seriesFilter !== 'all' && model.series !== seriesFilter) {
+            return false;
+        }
+
+        // 类型筛选
+        if (categoryFilter !== 'all' && model.category !== categoryFilter) {
+            return false;
+        }
+
+        // 搜索关键词筛选
+        if (searchQuery) {
+            const query = searchQuery.toLowerCase();
+            const modelName = t[model.nameKey].toLowerCase();
+            const modelType = t[model.typeKey].toLowerCase();
+            const modelDesc = t[model.descKey].toLowerCase();
+            if (!modelName.includes(query) && !modelType.includes(query) && !modelDesc.includes(query)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    // 如果没有匹配的车型，显示提示
+    if (filteredModels.length === 0) {
+        grid.innerHTML = `
+            <div class="no-results">
+                <div class="no-results-icon">🔍</div>
+                <div class="no-results-text">${t.device_noResults}</div>
+            </div>
+        `;
+        return;
+    }
+
+    // 渲染车型卡片
+    filteredModels.forEach(model => {
         const card = document.createElement('div');
         card.className = 'bike-model-card';
         card.innerHTML = `
-            <div class="bike-model-icon">${model.icon}</div>
+            <img src="${model.image}" alt="${t[model.nameKey]}" class="bike-model-image" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="bike-model-icon" style="display:none;">${model.icon}</div>
             <div class="bike-model-name">${t[model.nameKey]}</div>
             <div class="bike-model-type">${t[model.typeKey]}</div>
+            <div class="bike-model-specs">
+                <span class="spec-item">${model.battery}Wh</span>
+                <span class="spec-item">${model.weight}kg</span>
+                <span class="spec-item">${model.range}km</span>
+            </div>
         `;
 
         card.addEventListener('click', () => selectBikeModel(model));
         grid.appendChild(card);
     });
+}
+
+// 设置车型筛选器
+function setupBikeFilters() {
+    const seriesTabs = document.querySelectorAll('.series-tab');
+    const searchInput = document.getElementById('bikeSearch');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    let currentSeries = 'all';
+    let currentCategory = 'all';
+    let currentSearch = '';
+
+    // 防抖函数
+    function debounce(func, delay) {
+        let timeoutId;
+        return function(...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func.apply(this, args), delay);
+        };
+    }
+
+    // 更新筛选
+    function updateFilter() {
+        renderBikeModels(currentSeries, currentCategory, currentSearch);
+    }
+
+    // 系列标签切换
+    seriesTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // 移除其他标签的active类
+            seriesTabs.forEach(t => t.classList.remove('active'));
+            // 添加当前标签的active类
+            tab.classList.add('active');
+
+            currentSeries = tab.getAttribute('data-series');
+            updateFilter();
+        });
+    });
+
+    // 搜索输入（使用防抖）
+    if (searchInput) {
+        const debouncedSearch = debounce(() => {
+            currentSearch = searchInput.value.trim();
+            updateFilter();
+        }, 300);
+
+        searchInput.addEventListener('input', debouncedSearch);
+    }
+
+    // 类型筛选下拉框
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', () => {
+            currentCategory = categoryFilter.value;
+            updateFilter();
+        });
+    }
 }
 
 // 选择车型
@@ -5511,8 +6104,6 @@ function startBluetoothScan(model) {
         // 生成模拟设备ID
         const deviceId = 'BESV-' + model.id.toUpperCase() + '-' + Math.random().toString(36).substr(2, 4).toUpperCase();
 
-        const pairText = AppState.settings.preferences.language === 'en' ? 'Pair' : '配对';
-
         const deviceItem = document.createElement('div');
         deviceItem.className = 'scan-device-item';
         deviceItem.innerHTML = `
@@ -5520,7 +6111,7 @@ function startBluetoothScan(model) {
                 <div class="scan-device-name">${t[model.nameKey]} ${model.icon}</div>
                 <div class="scan-device-id">${deviceId}</div>
             </div>
-            <button class="btn-pair">${pairText}</button>
+            <button class="btn-pair">${t.device_pair}</button>
         `;
 
         const pairBtn = deviceItem.querySelector('.btn-pair');
@@ -5668,6 +6259,8 @@ function updateRidePageWithDevice(device) {
 }
 
 // ========== 设备页面管理 ==========
+let bikeFiltersInitialized = false;
+
 function updateDevicePage() {
     const connectedSection = document.getElementById('deviceConnectedSection');
     const emptySection = document.getElementById('deviceEmptySection');
@@ -5696,6 +6289,12 @@ function updateDevicePage() {
 
         // 渲染车型
         renderBikeModels();
+
+        // 初始化筛选器（只初始化一次）
+        if (!bikeFiltersInitialized) {
+            setupBikeFilters();
+            bikeFiltersInitialized = true;
+        }
     }
 
     // 渲染连接历史
@@ -5706,6 +6305,8 @@ function renderDeviceHistory() {
     const historyList = document.getElementById('deviceHistoryList');
     if (!historyList) return;
 
+    const t = i18n[AppState.settings.preferences.language] || i18n.zh;
+
     if (AppState.deviceHistory.length === 0) {
         historyList.innerHTML = '';
         return;
@@ -5714,15 +6315,15 @@ function renderDeviceHistory() {
     historyList.innerHTML = `
         <div class="device-history-section">
             <div class="history-header">
-                <h3 class="history-title">连接历史</h3>
+                <h3 class="history-title">${t.device_connectionHistory}</h3>
             </div>
             ${AppState.deviceHistory.map(device => `
                 <div class="history-item">
                     <div class="history-item-info">
                         <div class="history-item-name">${device.name}</div>
-                        <div class="history-item-time">上次连接: ${device.lastConnected}</div>
+                        <div class="history-item-time">${t.device_lastConnected}: ${device.lastConnected}</div>
                     </div>
-                    <button class="btn-reconnect" onclick="reconnectDevice('${device.id}')">重新连接</button>
+                    <button class="btn-reconnect" onclick="reconnectDevice('${device.id}')">${t.device_reconnect}</button>
                 </div>
             `).join('')}
         </div>
@@ -5742,6 +6343,207 @@ function reconnectDevice(deviceId) {
 }
 
 // ========== 个人中心功能 ==========
+
+// ========== 排行榜功能 ==========
+
+/**
+ * 加载排行榜数据
+ */
+async function loadLeaderboard() {
+    const loadingEl = document.getElementById('leaderboardLoading');
+
+    try {
+        // 显示加载状态
+        if (loadingEl) {
+            loadingEl.classList.remove('hidden');
+        }
+
+        // 并行获取本周和总榜数据
+        const [weeklyRiders, totalRiders] = await Promise.all([
+            window.firebaseAuthManager.getTopRidersByWeekly(20),
+            window.firebaseAuthManager.getTopRidersByTotal(20)
+        ]);
+
+        // 获取当前用户
+        const currentUser = window.firebaseAuthManager.getCurrentUser();
+        let weeklyRank = null;
+        let totalRank = null;
+
+        if (currentUser) {
+            // 并行获取用户排名
+            const [weeklyRankData, totalRankData] = await Promise.all([
+                window.firebaseAuthManager.getUserRank(currentUser.uid, 'weekly'),
+                window.firebaseAuthManager.getUserRank(currentUser.uid, 'total')
+            ]);
+            weeklyRank = weeklyRankData;
+            totalRank = totalRankData;
+        }
+
+        // 渲染排行榜
+        renderLeaderboard(weeklyRiders, 'weeklyLeaderboardList', currentUser?.uid, 'weekly');
+        renderLeaderboard(totalRiders, 'totalLeaderboardList', currentUser?.uid, 'total');
+
+        // 渲染用户排名卡片（默认显示本周排名）
+        renderUserRankCard(weeklyRank, 'weekly');
+
+        // 缓存排行榜数据到AppState
+        AppState.leaderboard = {
+            weeklyRiders,
+            totalRiders,
+            weeklyRank,
+            totalRank,
+            currentTab: 'weekly'
+        };
+
+        console.log('✅ 排行榜加载成功');
+
+    } catch (error) {
+        console.error('❌ 加载排行榜失败:', error);
+        // 显示错误提示
+        showLeaderboardError();
+    } finally {
+        // 隐藏加载状态
+        if (loadingEl) {
+            loadingEl.classList.add('hidden');
+        }
+    }
+}
+
+/**
+ * 渲染排行榜
+ */
+function renderLeaderboard(riders, containerId, currentUserId, rankType) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!riders || riders.length === 0) {
+        container.innerHTML = `
+            <div class="leaderboard-empty">
+                <div style="font-size: 48px; margin-bottom: 12px;">🏆</div>
+                <div style="color: var(--text-light);">暂无排行数据</div>
+            </div>
+        `;
+        return;
+    }
+
+    const distanceField = rankType === 'weekly' ? 'weeklyDistance' : 'totalDistance';
+
+    container.innerHTML = riders.map((rider, index) => {
+        const rank = index + 1;
+        const distance = rider[distanceField] || 0;
+        const isCurrentUser = rider.uid === currentUserId;
+
+        // 确定徽章类型
+        let badgeClass = 'normal';
+        if (rank === 1) badgeClass = 'gold';
+        else if (rank === 2) badgeClass = 'silver';
+        else if (rank === 3) badgeClass = 'bronze';
+
+        return `
+            <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
+                <div class="rank-badge ${badgeClass}">${rank}</div>
+                <div class="rider-avatar">${rider.avatar || '👤'}</div>
+                <div class="rider-info">
+                    <div class="rider-name">${rider.displayName || '骑行者'}${isCurrentUser ? ' (我)' : ''}</div>
+                    <div class="rider-distance">${distance.toFixed(1)} km</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+/**
+ * 渲染用户排名卡片
+ */
+function renderUserRankCard(rankData, rankType) {
+    const container = document.getElementById('userRankCard');
+    if (!container) return;
+
+    if (!rankData || rankData.rank === null) {
+        container.innerHTML = `
+            <div class="user-rank-empty">
+                <span>开始骑行，冲击排行榜！</span>
+            </div>
+        `;
+        return;
+    }
+
+    const rankTypeText = rankType === 'weekly' ? '本周排名' : '总榜排名';
+    const distance = rankData.distance || 0;
+
+    container.innerHTML = `
+        <div class="user-rank-content">
+            <div class="user-rank-label">${rankTypeText}</div>
+            <div class="user-rank-value">
+                <span class="rank-number">第 ${rankData.rank} 名</span>
+                <span class="rank-distance">${distance.toFixed(1)} km</span>
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * 显示排行榜错误
+ */
+function showLeaderboardError() {
+    const weeklyContainer = document.getElementById('weeklyLeaderboardList');
+    const totalContainer = document.getElementById('totalLeaderboardList');
+
+    const errorHtml = `
+        <div class="leaderboard-error">
+            <div style="font-size: 48px; margin-bottom: 12px;">⚠️</div>
+            <div style="color: var(--text-light);">加载失败，请稍后重试</div>
+        </div>
+    `;
+
+    if (weeklyContainer) weeklyContainer.innerHTML = errorHtml;
+    if (totalContainer) totalContainer.innerHTML = errorHtml;
+}
+
+/**
+ * 初始化排行榜标签切换
+ */
+function initLeaderboardTabs() {
+    const tabs = document.querySelectorAll('.leaderboard-tab');
+    const weeklyContainer = document.getElementById('weeklyLeaderboardContainer');
+    const totalContainer = document.getElementById('totalLeaderboardContainer');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const tabType = tab.dataset.tab;
+
+            // 更新标签激活状态
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+
+            // 切换容器显示
+            if (tabType === 'weekly') {
+                weeklyContainer?.classList.remove('hidden');
+                totalContainer?.classList.add('hidden');
+
+                // 更新用户排名卡片
+                if (AppState.leaderboard?.weeklyRank) {
+                    renderUserRankCard(AppState.leaderboard.weeklyRank, 'weekly');
+                }
+            } else {
+                weeklyContainer?.classList.add('hidden');
+                totalContainer?.classList.remove('hidden');
+
+                // 更新用户排名卡片
+                if (AppState.leaderboard?.totalRank) {
+                    renderUserRankCard(AppState.leaderboard.totalRank, 'total');
+                }
+            }
+
+            // 更新当前标签状态
+            if (AppState.leaderboard) {
+                AppState.leaderboard.currentTab = tabType;
+            }
+        });
+    });
+}
+
+// ========== 个人中心更新 ==========
 
 function updateProfilePage() {
     // 更新用户名
@@ -5772,6 +6574,13 @@ function updateProfilePage() {
     const userCoins = document.getElementById('userCoins');
     if (userCoins) {
         userCoins.textContent = AppState.coins || 0;
+    }
+
+    // 加载排行榜（如果用户已登录）
+    if (window.firebaseAuthManager?.isLoggedIn()) {
+        loadLeaderboard().catch(err => {
+            console.error('❌ 加载排行榜失败:', err);
+        });
     }
 }
 
@@ -5929,9 +6738,8 @@ function renderShopItems(category) {
 
     grid.innerHTML = items.map(item => {
         const isOwned = AppState.ownedItems?.includes(item.id);
-        const stockText = AppState.settings.preferences.language === 'en' ? 'Stock:' : '库存:';
         const stockInfo = item.stock !== undefined
-            ? `<div class="item-stock ${item.stock < 5 ? 'low-stock' : ''}">${stockText} ${item.stock}</div>`
+            ? `<div class="item-stock ${item.stock < 5 ? 'low-stock' : ''}">${t.shop_stock} ${item.stock}</div>`
             : '';
 
         return `
@@ -5966,8 +6774,7 @@ function showPurchaseConfirm(item) {
 
     const isOwned = AppState.ownedItems?.includes(item.id);
     if (isOwned) {
-        const alreadyOwnedText = AppState.settings.preferences.language === 'en' ? 'You already own this item!' : '您已拥有该商品!';
-        alert(alreadyOwnedText);
+        alert(t.shop_already_owned);
         return;
     }
 
@@ -6358,6 +7165,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 初始化个人中心
     initProfilePage();
+
+    // 初始化排行榜标签切换
+    initLeaderboardTabs();
 
     // 初始化商城和签到
     initShop();

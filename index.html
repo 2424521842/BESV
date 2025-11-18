@@ -452,6 +452,45 @@
                 <!-- 车型选择 -->
                 <div id="bikeSelection" class="bike-selection">
                     <h4 class="section-title">选择您的BESV车型</h4>
+
+                    <!-- 品牌系列标签导航 -->
+                    <div class="bike-series-tabs" id="bikeSeriesTabs">
+                        <button class="series-tab active" data-series="all">
+                            <span class="tab-text">全部</span>
+                        </button>
+                        <button class="series-tab" data-series="J">
+                            <span class="tab-text">J系列</span>
+                        </button>
+                        <button class="series-tab" data-series="CF">
+                            <span class="tab-text">CF系列</span>
+                        </button>
+                        <button class="series-tab" data-series="PS">
+                            <span class="tab-text">PS系列</span>
+                        </button>
+                        <button class="series-tab" data-series="TR">
+                            <span class="tab-text">TR系列</span>
+                        </button>
+                        <button class="series-tab" data-series="SMALO">
+                            <span class="tab-text">SMALO</span>
+                        </button>
+                        <button class="series-tab" data-series="VOTANI">
+                            <span class="tab-text">VOTANI</span>
+                        </button>
+                    </div>
+
+                    <!-- 搜索和筛选栏 -->
+                    <div class="bike-filter-bar">
+                        <input type="text" id="bikeSearch" class="bike-search-input" placeholder="搜索车型...">
+                        <select id="categoryFilter" class="category-filter">
+                            <option value="all">全部类型</option>
+                            <option value="city">城市通勤</option>
+                            <option value="sport">运动竞速</option>
+                            <option value="mountain">山地越野</option>
+                            <option value="folding">折叠便携</option>
+                        </select>
+                    </div>
+
+                    <!-- 车型网格 -->
                     <div class="bike-models-grid" id="bikeModelsGrid">
                         <!-- 车型卡片将通过JS动态生成 -->
                     </div>
@@ -483,32 +522,45 @@
             <!-- BESV车型介绍 -->
             <div class="device-models-section">
                 <div class="achievements-header">
-                    <h2 class="achievements-title">BESV 车型</h2>
+                    <h2 class="achievements-title">热门车型推荐</h2>
+                    <p class="achievements-subtitle">精选4款明星产品</p>
                 </div>
                 <div class="bike-models-showcase">
                     <div class="bike-showcase-card">
-                        <div class="bike-showcase-image">🚴</div>
-                        <div class="bike-showcase-name">TRS1 AM</div>
-                        <div class="bike-showcase-type">全地形山地车</div>
-                        <div class="bike-showcase-desc">适合越野和山地骑行</div>
+                        <img src="images/bike/J/JGR1,1.webp" alt="JGR1.1" class="bike-showcase-image" onerror="this.style.display='none'">
+                        <div class="bike-showcase-name">JGR1.1</div>
+                        <div class="bike-showcase-type">竞技砾石公路车</div>
+                        <div class="bike-showcase-specs">
+                            <span>360Wh</span> | <span>17.3kg</span> | <span>90km</span>
+                        </div>
+                        <div class="bike-showcase-desc">增强性能，竞技级砾石探险</div>
                     </div>
                     <div class="bike-showcase-card">
-                        <div class="bike-showcase-image">🚴‍♂️</div>
-                        <div class="bike-showcase-name">JR1</div>
-                        <div class="bike-showcase-type">城市通勤车</div>
-                        <div class="bike-showcase-desc">轻便舒适的日常通勤选择</div>
+                        <img src="images/bike/TR/TRX URBAN 1.3.webp" alt="TRX URBAN 1.3" class="bike-showcase-image" onerror="this.style.display='none'">
+                        <div class="bike-showcase-name">TRX URBAN 1.3</div>
+                        <div class="bike-showcase-type">城市山地车</div>
+                        <div class="bike-showcase-specs">
+                            <span>630Wh</span> | <span>26.6kg</span> | <span>110km</span>
+                        </div>
+                        <div class="bike-showcase-desc">硬尾山地，城市越野两用</div>
                     </div>
                     <div class="bike-showcase-card">
-                        <div class="bike-showcase-image">🚴‍♀️</div>
-                        <div class="bike-showcase-name">PS1</div>
-                        <div class="bike-showcase-type">折叠电动车</div>
-                        <div class="bike-showcase-desc">便携可折叠,适合多种场景</div>
+                        <img src="images/bike/PS/PSF2.webp" alt="PSF2" class="bike-showcase-image" onerror="this.style.display='none'">
+                        <div class="bike-showcase-name">PSF2</div>
+                        <div class="bike-showcase-type">AI智能折叠</div>
+                        <div class="bike-showcase-specs">
+                            <span>382Wh</span> | <span>18.9kg</span> | <span>95km</span>
+                        </div>
+                        <div class="bike-showcase-desc">AI学习模式，高端便携之选</div>
                     </div>
                     <div class="bike-showcase-card">
-                        <div class="bike-showcase-image">⚡</div>
-                        <div class="bike-showcase-name">LX1</div>
-                        <div class="bike-showcase-type">智能电动车</div>
-                        <div class="bike-showcase-desc">高性能智能骑行体验</div>
+                        <img src="images/bike/SMALO/LX2.webp" alt="SMALO LX2" class="bike-showcase-image" onerror="this.style.display='none'">
+                        <div class="bike-showcase-name">SMALO LX2</div>
+                        <div class="bike-showcase-type">AI超长续航</div>
+                        <div class="bike-showcase-specs">
+                            <span>504Wh</span> | <span>23kg</span> | <span>119km</span>
+                        </div>
+                        <div class="bike-showcase-desc">AI驱动，119km极致续航</div>
                     </div>
                 </div>
             </div>
@@ -686,35 +738,39 @@
             <!-- 排行榜 -->
             <div class="leaderboard-section">
                 <div class="achievements-header">
-                    <h2 class="achievements-title">本周排行榜</h2>
+                    <h2 class="achievements-title">排行榜</h2>
                 </div>
-                <div class="leaderboard-item">
-                    <div class="rank-badge gold">1</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; margin-bottom: 4px;">骑行达人</div>
-                        <div style="font-size: 13px; color: var(--text-light);">168.5 km</div>
+
+                <!-- 榜单切换标签 -->
+                <div class="leaderboard-tabs">
+                    <button class="leaderboard-tab active" data-tab="weekly">本周排行</button>
+                    <button class="leaderboard-tab" data-tab="total">总榜</button>
+                </div>
+
+                <!-- 本周排行榜 -->
+                <div id="weeklyLeaderboardContainer" class="leaderboard-container">
+                    <div id="weeklyLeaderboardList" class="leaderboard-list">
+                        <!-- 动态渲染本周排行榜 -->
                     </div>
                 </div>
-                <div class="leaderboard-item">
-                    <div class="rank-badge silver">2</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; margin-bottom: 4px;">电动骑士</div>
-                        <div style="font-size: 13px; color: var(--text-light);">142.3 km</div>
+
+                <!-- 总榜排行榜 -->
+                <div id="totalLeaderboardContainer" class="leaderboard-container hidden">
+                    <div id="totalLeaderboardList" class="leaderboard-list">
+                        <!-- 动态渲染总榜排行榜 -->
                     </div>
                 </div>
-                <div class="leaderboard-item">
-                    <div class="rank-badge bronze">3</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; margin-bottom: 4px;">速度之星</div>
-                        <div style="font-size: 13px; color: var(--text-light);">128.7 km</div>
-                    </div>
+
+                <!-- 当前用户排名卡片 -->
+                <div id="userRankCard" class="user-rank-card">
+                    <!-- 动态渲染用户排名 -->
                 </div>
-                <div class="leaderboard-item">
-                    <div class="rank-badge normal">4</div>
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; margin-bottom: 4px;">你</div>
-                        <div style="font-size: 13px; color: var(--text-light);">98.2 km</div>
-                    </div>
+
+                <!-- 加载状态 -->
+                <div id="leaderboardLoading" class="leaderboard-loading hidden">
+                    <div class="loading-skeleton"></div>
+                    <div class="loading-skeleton"></div>
+                    <div class="loading-skeleton"></div>
                 </div>
             </div>
         </div>

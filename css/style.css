@@ -4138,6 +4138,185 @@ body::after {
     box-shadow: 0 0 15px rgba(205, 127, 50, 0.5);
 }
 
+.rank-badge.normal {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-secondary);
+}
+
+/* 排行榜标签切换 */
+.leaderboard-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 0 20px;
+}
+
+.leaderboard-tab {
+    flex: 1;
+    padding: 12px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.leaderboard-tab:hover {
+    border-color: var(--border-primary);
+    color: var(--text-primary);
+}
+
+.leaderboard-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 77, 0, 0.3);
+}
+
+/* 排行榜容器 */
+.leaderboard-container {
+    padding: 0 20px;
+}
+
+.leaderboard-list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 骑手头像和信息 */
+.rider-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid var(--border-secondary);
+}
+
+.rider-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rider-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.rider-distance {
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+/* 当前用户高亮 */
+.leaderboard-item.current-user {
+    border-color: var(--primary);
+    background: rgba(255, 77, 0, 0.05);
+}
+
+.leaderboard-item.current-user .rider-name {
+    color: var(--primary);
+}
+
+/* 用户排名卡片 */
+.user-rank-card {
+    margin: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--primary), #FF6B35);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 20px rgba(255, 77, 0, 0.3);
+}
+
+.user-rank-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.user-rank-label {
+    font-size: 14px;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.user-rank-value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.rank-number {
+    font-size: 20px;
+    font-weight: 800;
+    font-family: 'Orbitron', sans-serif;
+}
+
+.rank-distance {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.user-rank-empty {
+    text-align: center;
+    padding: 15px;
+    color: var(--text-light);
+    font-size: 14px;
+}
+
+/* 排行榜空状态 */
+.leaderboard-empty,
+.leaderboard-error {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-light);
+}
+
+.leaderboard-empty div,
+.leaderboard-error div {
+    margin-bottom: 8px;
+}
+
+/* 加载骨架屏 */
+.leaderboard-loading {
+    padding: 0 20px;
+}
+
+.loading-skeleton {
+    height: 70px;
+    background: linear-gradient(
+        90deg,
+        var(--bg-card) 0%,
+        var(--bg-secondary) 50%,
+        var(--bg-card) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+
 /* ========== 设置区域 ========== */
 .settings-section {
     padding: 20px;
@@ -5018,6 +5197,107 @@ body::after {
 
 /* ========== 设备连接 ========== */
 
+/* 品牌系列标签导航 */
+.bike-series-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 15px 20px 10px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) transparent;
+}
+
+.bike-series-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.bike-series-tabs::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 2px;
+}
+
+.series-tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(252, 76, 2, 0.2);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.series-tab:hover {
+    background: rgba(252, 76, 2, 0.1);
+    border-color: var(--primary-color);
+    color: var(--text-primary);
+}
+
+.series-tab.active {
+    background: linear-gradient(135deg, #FC4C02, #FF6B35);
+    border-color: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(252, 76, 2, 0.4);
+}
+
+/* 搜索和筛选栏 */
+.bike-filter-bar {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 15px;
+    margin-bottom: 5px;
+}
+
+.bike-search-input {
+    flex: 1;
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(252, 76, 2, 0.3);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.bike-search-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.bike-search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(252, 76, 2, 0.1);
+}
+
+.category-filter {
+    padding: 10px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(252, 76, 2, 0.3);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+}
+
+.category-filter:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(252, 76, 2, 0.1);
+}
+
+.category-filter option {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
 /* 车型选择网格 */
 .bike-models-grid {
     display: grid;
@@ -5064,6 +5344,83 @@ body::after {
 .bike-type {
     font-size: 11px;
     color: var(--text-secondary);
+}
+
+/* 车型卡片图片样式 */
+.bike-model-image {
+    width: 100%;
+    height: 120px;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 4px 12px rgba(252, 76, 2, 0.2));
+    transition: transform 0.3s ease;
+}
+
+.bike-model-card:hover .bike-model-image {
+    transform: scale(1.05);
+}
+
+.bike-model-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bike-model-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.bike-model-type {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.bike-model-specs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(252, 76, 2, 0.2);
+}
+
+.bike-model-specs .spec-item {
+    font-size: 10px;
+    color: var(--primary-color);
+    font-weight: 600;
+    background: rgba(252, 76, 2, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* 无结果提示 */
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.no-results-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.no-results-text {
+    font-size: 16px;
+    font-weight: 500;
 }
 
 .pairing-status {
@@ -5670,15 +6027,18 @@ body::after {
 
 .bike-showcase-image {
     width: 100%;
-    height: 100px;
-    object-fit: cover;
+    height: 150px;
+    object-fit: contain;
     border-radius: var(--radius-sm);
     margin-bottom: 12px;
-    background: linear-gradient(135deg, rgba(252, 76, 2, 0.1), rgba(255, 184, 0, 0.1));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 40px;
+    padding: 10px;
+    background: linear-gradient(135deg, rgba(252, 76, 2, 0.05), rgba(255, 184, 0, 0.05));
+    filter: drop-shadow(0 4px 12px rgba(252, 76, 2, 0.3));
+    transition: transform 0.3s ease;
+}
+
+.bike-showcase-card:hover .bike-showcase-image {
+    transform: scale(1.05);
 }
 
 .bike-showcase-name {
@@ -5695,6 +6055,22 @@ body::after {
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 8px;
+}
+
+.bike-showcase-specs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(252, 76, 2, 0.2);
+    border-bottom: 1px solid rgba(252, 76, 2, 0.2);
+}
+
+.bike-showcase-specs span {
+    font-size: 11px;
+    color: var(--primary-color);
+    font-weight: 600;
 }
 
 .bike-showcase-desc {

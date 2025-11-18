@@ -192,6 +192,10 @@ class FirebaseAuthManager {
                 totalDistance: 0,
                 totalRides: 0,
                 totalDuration: 0,
+                // 排行榜周统计字段
+                weeklyDistance: 0,
+                weeklyRides: 0,
+                lastWeekReset: this.modules.Timestamp.now(),
                 createdAt: this.modules.Timestamp.now(),
                 lastLoginAt: this.modules.Timestamp.now()
             };
@@ -301,6 +305,9 @@ class FirebaseAuthManager {
 
                 await this.modules.setDoc(userRef, updates, { merge: true });
                 console.log('✅ 用户统计更新成功');
+
+                // 同时更新周统计
+                await this.updateWeeklyStats(uid, rideData);
             }
         } catch (error) {
             console.error('❌ 更新用户统计失败:', error);
@@ -343,6 +350,206 @@ class FirebaseAuthManager {
         } catch (error) {
             console.error('❌ 获取骑行历史失败:', error);
             return [];
+        }
+    }
+
+    /**
+     * 获取本周排行榜
+     * @param {number} limitCount - 返回前N名
+     */
+    async getTopRidersByWeekly(limitCount = 20) {
+        await this.initPromise;
+
+        try {
+            const usersRef = this.modules.collection(this.db, 'users');
+            const q = this.modules.query(
+                usersRef,
+                this.modules.orderBy('weeklyDistance', 'desc'),
+                this.modules.limit(limitCount)
+            );
+
+            const querySnapshot = await this.modules.getDocs(q);
+            const riders = [];
+
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                riders.push({
+                    uid: doc.id,
+                    displayName: data.displayName,
+                    avatar: data.avatar,
+                    weeklyDistance: data.weeklyDistance || 0,
+                    weeklyRides: data.weeklyRides || 0
+                });
+            });
+
+            console.log(`✅ 加载了本周排行榜前 ${riders.length} 名`);
+            return riders;
+
+        } catch (error) {
+            console.error('❌ 获取本周排行榜失败:', error);
+            return [];
+        }
+    }
+
+    /**
+     * 获取总榜排行榜
+     * @param {number} limitCount - 返回前N名
+     */
+    async getTopRidersByTotal(limitCount = 20) {
+        await this.initPromise;
+
+        try {
+            const usersRef = this.modules.collection(this.db, 'users');
+            const q = this.modules.query(
+                usersRef,
+                this.modules.orderBy('totalDistance', 'desc'),
+                this.modules.limit(limitCount)
+            );
+
+            const querySnapshot = await this.modules.getDocs(q);
+            const riders = [];
+
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                riders.push({
+                    uid: doc.id,
+                    displayName: data.displayName,
+                    avatar: data.avatar,
+                    totalDistance: data.totalDistance || 0,
+                    totalRides: data.totalRides || 0
+                });
+            });
+
+            console.log(`✅ 加载了总榜排行榜前 ${riders.length} 名`);
+            return riders;
+
+        } catch (error) {
+            console.error('❌ 获取总榜排行榜失败:', error);
+            return [];
+        }
+    }
+
+    /**
+     * 获取用户排名
+     * @param {string} uid - 用户ID
+     * @param {string} rankType - 排名类型: 'weekly' 或 'total'
+     */
+    async getUserRank(uid, rankType = 'weekly') {
+        await this.initPromise;
+
+        try {
+            const field = rankType === 'weekly' ? 'weeklyDistance' : 'totalDistance';
+
+            // 获取目标用户的距离
+            const userRef = this.modules.doc(this.db, 'users', uid);
+            const userDoc = await this.modules.getDoc(userRef);
+
+            if (!userDoc.exists()) {
+                return { rank: null, distance: 0 };
+            }
+
+            const userData = userDoc.data();
+            const userDistance = userData[field] || 0;
+
+            // 查询距离比目标用户多的用户数量
+            const usersRef = this.modules.collection(this.db, 'users');
+            const q = this.modules.query(
+                usersRef,
+                this.modules.where(field, '>', userDistance)
+            );
+
+            const querySnapshot = await this.modules.getDocs(q);
+            const rank = querySnapshot.size + 1;
+
+            console.log(`✅ 用户${rankType}排名: 第${rank}名`);
+            return { rank, distance: userDistance };
+
+        } catch (error) {
+            console.error('❌ 获取用户排名失败:', error);
+            return { rank: null, distance: 0 };
+        }
+    }
+
+    /**
+     * 检查并重置周统计（如果需要）
+     * @param {Object} userData - 用户数据
+     * @returns {boolean} - 是否需要重置
+     */
+    needsWeeklyReset(userData) {
+        if (!userData.lastWeekReset) {
+            return true; // 旧用户没有该字段，需要初始化
+        }
+
+        const lastReset = userData.lastWeekReset.toDate();
+        const now = new Date();
+
+        // 计算上次重置是周几（0=周日, 1=周一, ...）
+        const lastResetDay = lastReset.getDay();
+        const currentDay = now.getDay();
+
+        // 如果跨越了周一（currentDay=1），或者已经超过7天
+        const daysSinceReset = Math.floor((now - lastReset) / (1000 * 60 * 60 * 24));
+
+        // 如果已经过了一周，或者跨越了周一
+        if (daysSinceReset >= 7) {
+            return true;
+        }
+
+        // 检查是否跨越了周一
+        if (lastResetDay !== 1 && currentDay === 1 && daysSinceReset > 0) {
+            return true;
+        }
+
+        // 如果上次重置不是周一，且现在已经是周一之后
+        if (lastResetDay > currentDay && daysSinceReset > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * 更新周统计（包含自动周重置）
+     * @param {string} uid - 用户ID
+     * @param {Object} rideData - 骑行数据
+     */
+    async updateWeeklyStats(uid, rideData) {
+        try {
+            const userRef = this.modules.doc(this.db, 'users', uid);
+            const userDoc = await this.modules.getDoc(userRef);
+
+            if (!userDoc.exists()) {
+                console.warn('⚠️ 用户不存在');
+                return;
+            }
+
+            const userData = userDoc.data();
+
+            // 检查是否需要重置周统计
+            const needReset = this.needsWeeklyReset(userData);
+
+            let updates;
+            if (needReset) {
+                // 需要重置：清零周统计，然后添加本次骑行
+                console.log('🔄 检测到跨周，重置周统计');
+                updates = {
+                    weeklyDistance: rideData.distance,
+                    weeklyRides: 1,
+                    lastWeekReset: this.modules.Timestamp.now()
+                };
+            } else {
+                // 不需要重置：累加周统计
+                updates = {
+                    weeklyDistance: (userData.weeklyDistance || 0) + rideData.distance,
+                    weeklyRides: (userData.weeklyRides || 0) + 1
+                };
+            }
+
+            await this.modules.setDoc(userRef, updates, { merge: true });
+            console.log('✅ 周统计更新成功');
+
+        } catch (error) {
+            console.error('❌ 更新周统计失败:', error);
         }
     }
 
