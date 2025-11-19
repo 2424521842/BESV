@@ -1522,7 +1522,7 @@ function initRideDetailMap(gpsRoute) {
             // 创建临时地图实例
             const detailMap = new AMap.Map('ride-detail-amap', {
                 zoom: 15,
-                mapStyle: 'amap://styles/dark'
+                mapStyle: AppState.theme === 'light' ? 'amap://styles/light' : 'amap://styles/dark'
             });
 
             console.log('✅ 骑行详情地图初始化成功');
@@ -3534,12 +3534,30 @@ function toggleTheme() {
     applyTheme();
 }
 
+// 同步所有地图实例的主题
+function syncMapTheme(theme) {
+    const mapStyle = theme === 'light' ? 'amap://styles/light' : 'amap://styles/dark';
+
+    // 同步骑行实时地图
+    if (window.ridingMapInstance && window.ridingMapInstance.setMapStyle) {
+        window.ridingMapInstance.setMapStyle(mapStyle);
+        console.log(`🗺️ 骑行地图主题已切换为: ${theme}`);
+    }
+
+    // 同步MapManager实例（如果使用）
+    if (window.mapManager && window.mapManager.isReady()) {
+        window.mapManager.setMapStyle(theme);
+    }
+}
+
 // 应用主题
 function applyTheme() {
     if (AppState.theme === 'light') {
         document.body.classList.add('light-mode');
+        syncMapTheme('light');
     } else {
         document.body.classList.remove('light-mode');
+        syncMapTheme('dark');
     }
 }
 
@@ -3604,7 +3622,7 @@ function initRidingScreenMap() {
                         viewMode: '2D',
                         pitch: 0,
                         rotation: 0,
-                        mapStyle: 'amap://styles/dark',
+                        mapStyle: AppState.theme === 'light' ? 'amap://styles/light' : 'amap://styles/dark',
                         showIndoorMap: false,
                         features: ['bg', 'road', 'building']
                     });
