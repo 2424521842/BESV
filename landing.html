@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BESV骑闯天下 - 专为BESV电动自行车打造的智能骑行伴侣。实时追踪骑行数据，连接骑友社区，解锁更多骑行乐趣。">
+    <meta name="keywords" content="BESV,电动自行车,骑行追踪,GPS轨迹,骑行社区,智能骑行">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://besv-rideverse.web.app/">
+    <meta property="og:title" content="BESV骑闯天下 - 智能骑行伴侣">
+    <meta property="og:description" content="用BESV骑闯天下，记录每一次骑行，连接志同道合的骑友，开启你的电动骑行新生活">
+    <meta property="og:image" content="https://besv-rideverse.web.app/images/og-image.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://besv-rideverse.web.app/">
+    <meta property="twitter:title" content="BESV骑闯天下 - 智能骑行伴侣">
+    <meta property="twitter:description" content="用BESV骑闯天下，记录每一次骑行，连接志同道合的骑友，开启你的电动骑行新生活">
+    <meta property="twitter:image" content="https://besv-rideverse.web.app/images/twitter-card.jpg">
+
+    <!-- Schema.org structured data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "BESV骑闯天下",
+        "operatingSystem": "Web",
+        "applicationCategory": "HealthApplication",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "CNY"
+        },
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "ratingCount": "1234"
+        }
+    }
+    </script>
+
+    <title>BESV骑闯天下 - 智能骑行伴侣 | 记录骑行 连接骑友</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/landing.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="images/icon-192x192.png">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <nav class="landing-nav">
+            <div class="nav-logo">
+                <img src="images/BESV-logo.png" alt="BESV Logo" class="logo-img">
+            </div>
+            <div class="nav-links">
+                <a href="#features">功能</a>
+                <a href="#community">社区</a>
+                <a href="#bikes">车型</a>
+                <button class="btn-nav-cta" onclick="goToApp()">立即开始</button>
+            </div>
+        </nav>
+
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="title-main">用BESV骑闯天下</span>
+                <span class="title-sub">记录每一次骑行 连接志同道合的骑友</span>
+            </h1>
+            <p class="hero-description">
+                专为BESV电动自行车打造的智能骑行伴侣<br>
+                实时GPS追踪 · 数据分析 · 社区互动 · 成就系统
+            </p>
+            <div class="hero-cta">
+                <button class="btn-primary-cta" onclick="goToApp()">
+                    <span>免费开始骑行</span>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="btn-secondary-cta" onclick="scrollToCTA()">
+                    了解更多
+                </button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-value">10,000+</span>
+                    <span class="stat-label">活跃用户</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">500,000+</span>
+                    <span class="stat-label">骑行公里</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">4.8/5.0</span>
+                    <span class="stat-label">用户评分</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-scroll-indicator">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+                <path d="M15 7.5V22.5M15 22.5L22.5 15M15 22.5L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- UGC Stories Showcase -->
+    <section class="ugc-section" id="stories">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">骑友的真实故事</h2>
+                <p class="section-subtitle">10,000+ 骑友选择BESV骑闯天下，开启智能骑行新生活</p>
+            </div>
+            <div class="ugc-grid" id="ugcGrid">
+                <!-- UGC cards will be rendered here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">强大功能，尽在掌握</h2>
+                <p class="section-subtitle">为BESV电动自行车量身打造的智能骑行体验</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">📍</div>
+                    <h3 class="feature-title">实时GPS追踪</h3>
+                    <p class="feature-desc">高精度GPS定位，实时记录骑行轨迹，永不迷路</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">数据分析</h3>
+                    <p class="feature-desc">速度、距离、卡路里全方位分析，科学管理骑行</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">🔋</div>
+                    <h3 class="feature-title">电量监控</h3>
+                    <p class="feature-desc">实时监测电池电量，智能预测续航里程</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">👥</div>
+                    <h3 class="feature-title">骑友社区</h3>
+                    <p class="feature-desc">分享骑行动态，结识志同道合的骑友</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">🏆</div>
+                    <h3 class="feature-title">成就系统</h3>
+                    <p class="feature-desc">挑战任务，解锁徽章，让骑行更有乐趣</p>
+                </div>
+                <div class="feature-card animate-on-scroll">
+                    <div class="feature-icon">🗺️</div>
+                    <h3 class="feature-title">路线推荐</h3>
+                    <p class="feature-desc">发现热门骑行路线，探索城市每个角落</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Screenshots -->
+    <section class="screenshots-section" id="screenshots">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">简洁优雅的界面设计</h2>
+                <p class="section-subtitle">暗黑科技风格，专注骑行体验</p>
+            </div>
+            <div class="screenshots-carousel">
+                <div class="screenshot-item animate-on-scroll">
+                    <div class="screenshot-frame">
+                        <div class="screenshot-placeholder">
+                            <span class="screenshot-icon">🚴</span>
+                            <p class="screenshot-label">骑行主界面</p>
+                        </div>
+                    </div>
+                    <p class="screenshot-caption">实时数据一目了然</p>
+                </div>
+                <div class="screenshot-item animate-on-scroll">
+                    <div class="screenshot-frame">
+                        <div class="screenshot-placeholder">
+                            <span class="screenshot-icon">🗺️</span>
+                            <p class="screenshot-label">GPS地图追踪</p>
+                        </div>
+                    </div>
+                    <p class="screenshot-caption">精准记录骑行轨迹</p>
+                </div>
+                <div class="screenshot-item animate-on-scroll">
+                    <div class="screenshot-frame">
+                        <div class="screenshot-placeholder">
+                            <span class="screenshot-icon">📈</span>
+                            <p class="screenshot-label">数据统计</p>
+                        </div>
+                    </div>
+                    <p class="screenshot-caption">全面的骑行分析</p>
+                </div>
+                <div class="screenshot-item animate-on-scroll">
+                    <div class="screenshot-frame">
+                        <div class="screenshot-placeholder">
+                            <span class="screenshot-icon">👥</span>
+                            <p class="screenshot-label">骑友社区</p>
+                        </div>
+                    </div>
+                    <p class="screenshot-caption">分享交流新体验</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Feed -->
+    <section class="community-section" id="community">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">活跃的骑行社区</h2>
+                <p class="section-subtitle">实时动态，骑友互动</p>
+            </div>
+            <div class="community-feed" id="communityFeed">
+                <!-- Community activities will be rendered here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- BESV Bike Models -->
+    <section class="bikes-section" id="bikes">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">支持全系BESV车型</h2>
+                <p class="section-subtitle">无缝连接你的BESV电动自行车</p>
+            </div>
+            <div class="bikes-grid">
+                <div class="bike-card animate-on-scroll">
+                    <div class="bike-badge">城市通勤</div>
+                    <div class="bike-icon">🚲</div>
+                    <h3 class="bike-name">JF1 Series</h3>
+                    <p class="bike-specs">36V 10.5Ah · 250W · 续航60km</p>
+                    <p class="bike-desc">轻巧灵活，都市通勤首选</p>
+                </div>
+                <div class="bike-card animate-on-scroll">
+                    <div class="bike-badge">运动骑行</div>
+                    <div class="bike-icon">🚴</div>
+                    <h3 class="bike-name">JR1 Series</h3>
+                    <p class="bike-specs">36V 14Ah · 250W · 续航80km</p>
+                    <p class="bike-desc">动力强劲，长途骑行无忧</p>
+                </div>
+                <div class="bike-card animate-on-scroll">
+                    <div class="bike-badge">全地形</div>
+                    <div class="bike-icon">🏔️</div>
+                    <h3 class="bike-name">TRS Series</h3>
+                    <p class="bike-specs">36V 17.5Ah · 250W · 续航100km</p>
+                    <p class="bike-desc">征服山地，探索极限</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+        <div class="section-container">
+            <div class="section-header">
+                <h2 class="section-title">用户好评如潮</h2>
+                <p class="section-subtitle">真实用户，真实评价</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"界面设计太赞了！数据记录非常准确，每次骑行都能看到详细的分析报告。"</p>
+                    <div class="testimonial-author">
+                        <span class="author-avatar">👨</span>
+                        <div class="author-info">
+                            <span class="author-name">张伟</span>
+                            <span class="author-location">上海</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"社区功能很棒！认识了好多骑友，周末一起组队骑行，生活更有趣了。"</p>
+                    <div class="testimonial-author">
+                        <span class="author-avatar">👩</span>
+                        <div class="author-info">
+                            <span class="author-name">王芳</span>
+                            <span class="author-location">北京</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"GPS追踪很精准，路线记录清晰完整。成就系统让我更有动力坚持骑行！"</p>
+                    <div class="testimonial-author">
+                        <span class="author-avatar">🧑</span>
+                        <div class="author-info">
+                            <span class="author-name">李明</span>
+                            <span class="author-location">杭州</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta-section" id="cta">
+        <div class="section-container">
+            <div class="cta-content">
+                <h2 class="cta-title">准备好开启骑行之旅了吗？</h2>
+                <p class="cta-description">
+                    加入10,000+骑友，体验智能骑行的乐趣<br>
+                    完全免费，立即开始
+                </p>
+                <button class="btn-final-cta" onclick="goToApp()">
+                    <span>立即开始骑行</span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <p class="cta-note">无需下载 · 网页直接使用 · 支持保存到桌面</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="images/BESV-logo.png" alt="BESV Logo" class="footer-logo">
+                    <p class="footer-tagline">用BESV骑闯天下</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4 class="footer-title">产品</h4>
+                        <a href="#features">功能介绍</a>
+                        <a href="#bikes">支持车型</a>
+                        <a href="index.html">开始使用</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4 class="footer-title">社区</h4>
+                        <a href="#stories">用户故事</a>
+                        <a href="#community">骑友动态</a>
+                        <a href="index.html#communityPage">加入社区</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4 class="footer-title">关于</h4>
+                        <a href="https://www.besv.com" target="_blank">BESV官网</a>
+                        <a href="#">隐私政策</a>
+                        <a href="#">用户协议</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2025 BESV骑闯天下. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#" class="social-link" aria-label="微信">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <circle cx="10" cy="10" r="8"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="微博">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <circle cx="10" cy="10" r="8"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="抖音">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <circle cx="10" cy="10" r="8"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/landing.js"></script>
+</body>
+</html>
