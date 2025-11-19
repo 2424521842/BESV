@@ -1435,26 +1435,68 @@ body::after {
 .login-input {
     width: 100%;
     height: 50px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 2px solid rgba(0, 0, 0, 0.1);
+    /* 深色模式：暗色半透明背景 */
+    background: rgba(40, 40, 42, 0.8);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-md);
     padding: 0 16px;
-    color: var(--text-primary);
-    font-size: 14px;
+    /* 深色模式：白色文字 */
+    color: #FFFFFF;
+    font-size: 15px;
     font-family: inherit;
     transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        inset 0 1px 2px rgba(255, 255, 255, 0.05);
 }
 
 .login-input:focus {
     outline: none;
     border-color: var(--primary-color);
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 0 0 3px rgba(252, 76, 2, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: rgba(50, 50, 52, 0.95);
+    box-shadow:
+        0 0 0 3px rgba(252, 76, 2, 0.25),
+        0 4px 16px rgba(0, 0, 0, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.1);
+}
+
+/* 输入时的视觉反馈 */
+.login-input:not(:placeholder-shown) {
+    background: rgba(50, 50, 52, 0.9);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .login-input::placeholder {
-    color: rgba(0, 0, 0, 0.4);
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 14px;
+}
+
+/* 浅色模式适配 */
+body.light-mode .login-input {
+    background: rgba(245, 245, 247, 0.95);
+    border-color: rgba(0, 0, 0, 0.15);
+    color: #1D1D1F;
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.08),
+        inset 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+body.light-mode .login-input:focus {
+    background: rgba(255, 255, 255, 1);
+    border-color: var(--primary-color);
+    box-shadow:
+        0 0 0 3px rgba(252, 76, 2, 0.15),
+        0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+body.light-mode .login-input:not(:placeholder-shown) {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode .login-input::placeholder {
+    color: rgba(0, 0, 0, 0.45);
 }
 
 .form-options {
