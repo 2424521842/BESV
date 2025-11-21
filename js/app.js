@@ -1,3 +1,84 @@
+// Capacitor 环境检测和初始化
+const isCapacitor = typeof window.Capacitor !== 'undefined' && window.Capacitor.isNativePlatform();
+
+if (isCapacitor) {
+    console.log('📱 运行在 Capacitor 原生环境');
+
+    // 等待 Capacitor 就绪后初始化原生插件
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const { SplashScreen, StatusBar, App } = window.Capacitor.Plugins;
+
+            // 隐藏启动屏幕
+            setTimeout(async () => {
+                await SplashScreen.hide();
+                console.log('✅ 启动屏幕已隐藏');
+            }, 2000);
+
+            // 设置状态栏（深色主题）
+            try {
+                await StatusBar.setBackgroundColor({ color: '#1a1a1a' });
+                await StatusBar.setStyle({ style: 'DARK' });
+                console.log('✅ 状态栏配置完成');
+            } catch (e) {
+                console.warn('⚠️ 状态栏配置失败:', e);
+            }
+
+            // 监听应用状态变化（前台/后台）
+            App.addListener('appStateChange', ({ isActive }) => {
+                console.log('📱 应用状态变化:', isActive ? '前台' : '后台');
+
+                if (!isActive && AppState.isRiding) {
+                    console.log('⚠️ 应用进入后台，骑行继续追踪');
+                    // 可以在这里添加后台追踪逻辑
+                }
+
+                if (isActive) {
+                    console.log('✅ 应用返回前台');
+                    // 刷新地图显示等
+                    if (window.mapManager && window.mapManager.map) {
+                        setTimeout(() => {
+                            try {
+                                window.mapManager.map.setFitView();
+                            } catch (e) {
+                                console.warn('地图刷新失败:', e);
+                            }
+                        }, 100);
+                    }
+                }
+            });
+
+            // 监听 Android 返回按钮
+            App.addListener('backButton', ({ canGoBack }) => {
+                console.log('📱 返回按钮，可返回:', canGoBack);
+
+                // 如果在骑行屏幕，先提示
+                if (document.getElementById('ridingScreen').classList.contains('active')) {
+                    const confirmExit = confirm('正在骑行中，确定要退出吗？');
+                    if (!confirmExit) {
+                        return;
+                    }
+                }
+
+                if (!canGoBack) {
+                    // 如果没有历史记录，退出应用
+                    App.exitApp();
+                } else {
+                    // 否则返回上一页
+                    window.history.back();
+                }
+            });
+
+            console.log('✅ Capacitor 插件初始化完成');
+
+        } catch (error) {
+            console.error('❌ Capacitor 初始化失败:', error);
+        }
+    });
+} else {
+    console.log('🌐 运行在浏览器环境');
+}
+
 // GPS追踪器实例
 let gpsTracker = null;
 
@@ -505,6 +586,8 @@ function requireLogin(actionName = '此操作') {
             const loginScreen = document.getElementById('loginScreen');
             if (loginScreen) {
                 loginScreen.classList.remove('hidden');
+                // 添加登录状态的body类
+                document.body.classList.add('login-active');
             }
         }, 1500);
         return false;
@@ -1028,13 +1111,17 @@ function formatTime(seconds) {
 
 // 格式化时长(用于骑行记录显示)
 function formatDuration(seconds) {
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
+
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
 
     if (hours > 0) {
-        return `${hours}h ${minutes}m`;
+        return `${hours}${t.time_hoursShort} ${minutes}${t.time_minutesShort}`;
     }
-    return `${minutes}m`;
+    return `${minutes}${t.time_minutesShort}`;
 }
 
 // 处理底部导航
@@ -1324,6 +1411,10 @@ function displayRidesList(rides) {
     const emptyState = document.getElementById('ridesEmptyState');
     const ridesCount = document.getElementById('ridesCount');
 
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
+
     if (!container) {
         console.error('❌ ridesHistoryList 容器未找到');
         return;
@@ -1336,7 +1427,7 @@ function displayRidesList(rides) {
 
     // 更新计数
     if (ridesCount) {
-        ridesCount.textContent = `${rides.length} 条记录`;
+        ridesCount.textContent = t.history_recordsCount.replace('{count}', rides.length);
     }
 
     // 清空容器
@@ -1363,6 +1454,10 @@ function formatRideTime(timestamp) {
     const now = new Date();
     const rideDate = new Date(timestamp);
 
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
+
     // 计算天数差
     const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const rideDateOnly = new Date(rideDate.getFullYear(), rideDate.getMonth(), rideDate.getDate());
@@ -1372,9 +1467,9 @@ function formatRideTime(timestamp) {
     const timeStr = `${String(rideDate.getHours()).padStart(2, '0')}:${String(rideDate.getMinutes()).padStart(2, '0')}`;
 
     if (diffDays === 0) {
-        return `今天 ${timeStr}`;
+        return `${t.time_today} ${timeStr}`;
     } else if (diffDays === 1) {
-        return `昨天 ${timeStr}`;
+        return `${t.time_yesterday} ${timeStr}`;
     } else {
         // 超过1天，显示月-日格式
         return `${rideDate.getMonth() + 1}-${rideDate.getDate()}`;
@@ -1386,6 +1481,10 @@ function createRideCard(ride, index) {
     const card = document.createElement('div');
     card.className = 'ride-list-item';
     card.dataset.rideId = ride.id;
+
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
 
     // 获取时间戳
     let timestamp;
@@ -1418,7 +1517,7 @@ function createRideCard(ride, index) {
         <div class="ride-icon" style="background: ${iconColor};">🚴</div>
         <div class="ride-info">
             <div class="ride-info-top">
-                <span class="ride-title">骑行 #${index + 1}</span>
+                <span class="ride-title">${t.history_rideNumber.replace('{number}', index + 1)}</span>
                 <span class="ride-time">${formattedTime}</span>
             </div>
             <div class="ride-info-bottom">
@@ -1443,6 +1542,10 @@ function showRideDetail(ride) {
         return;
     }
 
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
+
     console.log('📄 显示骑行详情:', ride);
 
     // 确保数据有效
@@ -1463,7 +1566,7 @@ function showRideDetail(ride) {
     if (durationEl) durationEl.textContent = formatTime(duration);
     if (avgSpeedEl) avgSpeedEl.textContent = avgSpeed.toFixed(1);
     if (caloriesEl) caloriesEl.textContent = calories;
-    if (assistModeEl) assistModeEl.textContent = assistMode;
+    if (assistModeEl) assistModeEl.textContent = translateAssistMode(assistMode, lang);
 
     // 格式化时间
     let startTime;
@@ -1479,8 +1582,8 @@ function showRideDetail(ride) {
     const startTimeEl = document.getElementById('rideDetailStartTime');
     const endTimeEl = document.getElementById('rideDetailEndTime');
 
-    if (startTimeEl) startTimeEl.textContent = startTime.toLocaleString('zh-CN');
-    if (endTimeEl) endTimeEl.textContent = endTime.toLocaleString('zh-CN');
+    if (startTimeEl) startTimeEl.textContent = formatDateTime(startTime, lang);
+    if (endTimeEl) endTimeEl.textContent = formatDateTime(endTime, lang);
 
     // 显示地图和轨迹
     if (ride.gpsRoute && ride.gpsRoute.length > 0) {
@@ -1490,7 +1593,7 @@ function showRideDetail(ride) {
         console.warn('⚠️ 该骑行记录没有GPS轨迹');
         const mapContainer = document.getElementById('rideDetailMapContainer');
         if (mapContainer) {
-            mapContainer.innerHTML = '<div class="map-placeholder">该骑行记录没有GPS轨迹</div>';
+            mapContainer.innerHTML = `<div class="map-placeholder">${t.detail_noGpsRoute}</div>`;
         }
     }
 
@@ -1506,10 +1609,14 @@ function initRideDetailMap(gpsRoute) {
         return;
     }
 
+    // 获取当前语言
+    const lang = AppState.settings.preferences.language || 'zh';
+    const t = i18n[lang];
+
     // 检查高德地图是否已加载
     if (typeof AMap === 'undefined') {
         console.error('❌ 高德地图SDK未加载');
-        container.innerHTML = '<div class="map-placeholder">地图加载失败</div>';
+        container.innerHTML = `<div class="map-placeholder">${t.map_loadError}</div>`;
         return;
     }
 
@@ -1548,15 +1655,15 @@ function initRideDetailMap(gpsRoute) {
                 // 添加起点标记
                 const startMarker = new AMap.Marker({
                     position: path[0],
-                    title: '起点',
-                    content: '<div style="background: #00FF88; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(0,255,136,0.5);">起</div>'
+                    title: t.map_startPoint,
+                    content: `<div style="background: #00FF88; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(0,255,136,0.5);">${t.map_startMarker}</div>`
                 });
 
                 // 添加终点标记
                 const endMarker = new AMap.Marker({
                     position: path[path.length - 1],
-                    title: '终点',
-                    content: '<div style="background: #FF0000; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(255,0,0,0.5);">终</div>'
+                    title: t.map_endPoint,
+                    content: `<div style="background: #FF0000; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; box-shadow: 0 2px 8px rgba(255,0,0,0.5);">${t.map_endMarker}</div>`
                 });
 
                 detailMap.add([startMarker, endMarker]);
@@ -1568,7 +1675,7 @@ function initRideDetailMap(gpsRoute) {
             }
         } catch (error) {
             console.error('❌ 初始化骑行详情地图失败:', error);
-            container.innerHTML = '<div class="map-placeholder">地图初始化失败</div>';
+            container.innerHTML = `<div class="map-placeholder">${t.map_initError}</div>`;
         }
     }, 300);
 }
@@ -1617,6 +1724,11 @@ const i18n = {
         history_challenge: '每日挑战',
         history_todayGoal: '今日骑行目标',
         history_consecutiveRide: '连续骑行',
+        history_records: '骑行记录',
+        history_recordsCount: '{count} 条记录',
+        history_emptyHint: '开始你的第一次骑行吧！',
+        history_rideNumber: '骑行 #{number}',
+        history_totalDistanceKm: '总里程 (km)',
 
         // 社区页面
         community_title: '社区',
@@ -1724,6 +1836,12 @@ const i18n = {
 
         // 地图和电池
         map_loading: '地图加载中...',
+        map_loadError: '地图加载失败',
+        map_initError: '地图初始化失败',
+        map_startPoint: '起点',
+        map_endPoint: '终点',
+        map_startMarker: '起',
+        map_endMarker: '终',
         battery_range: '预计续航',
 
         // 设置描述
@@ -1753,6 +1871,17 @@ const i18n = {
         summary_share: '分享',
         summary_save: '保存记录',
         summary_done: '完成',
+
+        // 骑行详情
+        detail_title: '骑行详情',
+        detail_totalDistance: '总距离',
+        detail_duration: '骑行时长',
+        detail_avgSpeed: '平均速度',
+        detail_calories: '消耗卡路里',
+        detail_startTime: '开始时间',
+        detail_endTime: '结束时间',
+        detail_assistMode: '助力模式',
+        detail_noGpsRoute: '该骑行记录没有GPS轨迹',
 
         // 登录页面
         login_title: '骑行助手',
@@ -1874,6 +2003,14 @@ const i18n = {
         postDetail_comment: '💬',
         postDetail_share: '↗️ 分享',
 
+        // 分享
+        share_rideComplete: '🚴 我刚完成了一次精彩的骑行！',
+        share_distance: '📍 距离:',
+        share_duration: '⏱️ 时长:',
+        share_avgSpeed: '⚡ 平均速度:',
+        share_hashtags: '#BESV骑行 #电动自行车',
+        share_title: 'BESV骑行记录',
+
         // 难度
         difficulty_easy: '简单',
         difficulty_medium: '中等',
@@ -1920,6 +2057,13 @@ const i18n = {
         time_hoursAgo: '小时前',
         time_yesterday: '昨天',
         time_minutesAgo: '分钟前',
+        time_justNow: '刚刚',
+        time_today: '今天',
+        time_daysAgo: '{days}天前',
+        time_hours: '小时',
+        time_minutes: '分钟',
+        time_hoursShort: '时',
+        time_minutesShort: '分',
 
         // 其他
         common_km: 'km',
@@ -2129,6 +2273,11 @@ const i18n = {
         history_challenge: 'Daily Challenges',
         history_todayGoal: 'Today\'s Ride Goal',
         history_consecutiveRide: 'Continuous Ride',
+        history_records: 'Ride Records',
+        history_recordsCount: '{count} Records',
+        history_emptyHint: 'Start your first ride!',
+        history_rideNumber: 'Ride #{number}',
+        history_totalDistanceKm: 'Total Distance (km)',
 
         // Community Page
         community_title: 'Community',
@@ -2236,6 +2385,12 @@ const i18n = {
 
         // Map and Battery
         map_loading: 'Loading map...',
+        map_loadError: 'Failed to load map',
+        map_initError: 'Failed to initialize map',
+        map_startPoint: 'Start Point',
+        map_endPoint: 'End Point',
+        map_startMarker: 'S',
+        map_endMarker: 'E',
         battery_range: 'Est. Range',
 
         // Settings Descriptions
@@ -2265,6 +2420,17 @@ const i18n = {
         summary_share: 'Share',
         summary_save: 'Save Record',
         summary_done: 'Done',
+
+        // Ride Details
+        detail_title: 'Ride Details',
+        detail_totalDistance: 'Total Distance',
+        detail_duration: 'Duration',
+        detail_avgSpeed: 'Avg Speed',
+        detail_calories: 'Calories Burned',
+        detail_startTime: 'Start Time',
+        detail_endTime: 'End Time',
+        detail_assistMode: 'Assist Mode',
+        detail_noGpsRoute: 'This ride has no GPS route',
 
         // Login Page
         login_title: 'Riding Assistant',
@@ -2386,6 +2552,14 @@ const i18n = {
         postDetail_comment: '💬',
         postDetail_share: '↗️ Share',
 
+        // Share
+        share_rideComplete: '🚴 I just completed a great ride!',
+        share_distance: '📍 Distance:',
+        share_duration: '⏱️ Duration:',
+        share_avgSpeed: '⚡ Avg Speed:',
+        share_hashtags: '#BESVRide #EBike',
+        share_title: 'BESV Ride Record',
+
         // Difficulty
         difficulty_easy: 'Easy',
         difficulty_medium: 'Medium',
@@ -2432,6 +2606,13 @@ const i18n = {
         time_hoursAgo: 'hours ago',
         time_yesterday: 'Yesterday',
         time_minutesAgo: 'minutes ago',
+        time_justNow: 'Just now',
+        time_today: 'Today',
+        time_daysAgo: '{days} days ago',
+        time_hours: 'hours',
+        time_minutes: 'minutes',
+        time_hoursShort: 'h',
+        time_minutesShort: 'min',
 
         // Common
         common_km: 'km',
@@ -2601,6 +2782,24 @@ const i18n = {
     }
 };
 
+// 工具函数：翻译助力模式
+function translateAssistMode(mode, lang = 'zh') {
+    const t = i18n[lang] || i18n.zh;
+    const modeMap = {
+        'ECO': t.assist_eco_full,
+        'NORMAL': t.assist_normal_full,
+        'SPORT': t.assist_sport_full,
+        'TURBO': t.assist_turbo_full
+    };
+    return modeMap[mode.toUpperCase()] || mode;
+}
+
+// 工具函数：根据当前语言格式化日期时间
+function formatDateTime(date, lang = 'zh') {
+    const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+    return date.toLocaleString(locale);
+}
+
 // 切换语言函数
 function switchLanguage(lang) {
     const t = i18n[lang] || i18n.zh;
@@ -2709,6 +2908,14 @@ function switchLanguage(lang) {
         }
     });
 
+    // 更新骑行记录标题
+    const ridesHistoryTitle = document.querySelector('.rides-history-section .achievements-title');
+    if (ridesHistoryTitle) {
+        const text = ridesHistoryTitle.textContent.trim();
+        if (text === '骑行记录' || text === 'Ride Records') {
+            ridesHistoryTitle.textContent = t.history_records;
+        }
+    }
 
     // 更新社区页面
     const communityTitle = document.querySelector('#communityPage h1');
@@ -3282,6 +3489,11 @@ function switchLanguage(lang) {
         initAchievements();
     }
 
+    // 刷新骑行记录列表以应用新语言
+    if (window.firebaseAuthManager && window.firebaseAuthManager.getCurrentUser()) {
+        loadRidesHistory().catch(err => console.log('刷新骑行记录时出错:', err));
+    }
+
     console.log('Language switched to:', lang);
 }
 
@@ -3313,6 +3525,8 @@ function showSplashScreen() {
             } catch (e) {
                 console.error('加载用户数据失败:', e);
                 loginScreen.classList.remove('hidden');
+                // 添加登录状态的body类
+                document.body.classList.add('login-active');
                 // 加载失败时确保导航栏隐藏
                 if (bottomNav) {
                     bottomNav.classList.add('hidden');
@@ -3321,6 +3535,8 @@ function showSplashScreen() {
             }
         } else {
             loginScreen.classList.remove('hidden');
+            // 添加登录状态的body类
+            document.body.classList.add('login-active');
             // 未登录时确保导航栏隐藏
             if (bottomNav) {
                 bottomNav.classList.add('hidden');
@@ -3334,6 +3550,9 @@ function showSplashScreen() {
 function showMainApp() {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('mainContent').classList.remove('hidden');
+
+    // 移除登录状态的body类
+    document.body.classList.remove('login-active');
 
     const bottomNav = document.getElementById('bottomNav');
     bottomNav.classList.remove('hidden');
@@ -4075,6 +4294,8 @@ async function handleLogout() {
 
             // 显示登录界面
             document.getElementById('loginScreen').classList.remove('hidden');
+            // 添加登录状态的body类
+            document.body.classList.add('login-active');
 
             // 重置表单
             document.getElementById('loginForm').reset();
@@ -5685,17 +5906,17 @@ function shareRidingResult() {
     const duration = document.getElementById('summaryDuration').textContent;
     const avgSpeed = document.getElementById('summaryAvgSpeed').textContent;
 
-    const shareText = `🚴 我刚完成了一次精彩的骑行！
-📍 距离: ${distance} km
-⏱️ 时长: ${duration}
-⚡ 平均速度: ${avgSpeed} km/h
+    const shareText = `${t.share_rideComplete}
+${t.share_distance} ${distance} km
+${t.share_duration} ${duration}
+${t.share_avgSpeed} ${avgSpeed} km/h
 
-#BESV骑行 #电动自行车`;
+${t.share_hashtags}`;
 
     // 尝试使用Web Share API
     if (navigator.share) {
         navigator.share({
-            title: 'BESV骑行记录',
+            title: t.share_title,
             text: shareText
         }).then(() => {
             console.log('分享成功');
@@ -7151,6 +7372,82 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 应用保存的语言
     switchLanguage(AppState.settings.preferences.language);
+
+    // iOS PWA模式输入框修复
+    // 检测是否在standalone模式（保存到桌面后打开）
+    const isIOSStandalone = (window.navigator.standalone === true) ||
+                           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+    if (isIOSStandalone || /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        console.log('📱 检测到iOS设备或PWA模式，应用输入框修复');
+
+        // 为所有输入框添加点击事件处理
+        const fixInputFocus = () => {
+            const inputs = document.querySelectorAll('input[type="tel"], input[type="password"], input[type="text"], input[type="email"]');
+            inputs.forEach(input => {
+                // 移除现有的事件监听器（如果有）
+                input.removeEventListener('touchstart', handleInputTouch);
+                input.removeEventListener('click', handleInputClick);
+
+                // 添加触摸事件
+                input.addEventListener('touchstart', handleInputTouch, { passive: true });
+                input.addEventListener('click', handleInputClick);
+            });
+        };
+
+        // 触摸事件处理
+        function handleInputTouch(e) {
+            const input = e.target;
+
+            // 简化处理，直接聚焦
+            setTimeout(() => {
+                input.focus();
+                input.click();
+            }, 50);
+        }
+
+        // 点击事件处理
+        function handleInputClick(e) {
+            const input = e.target;
+            if (document.activeElement !== input) {
+                input.focus();
+            }
+        }
+
+        // 初始化时应用修复
+        fixInputFocus();
+
+        // 监听DOM变化，为动态添加的输入框也应用修复
+        const observer = new MutationObserver(() => {
+            fixInputFocus();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        // 监听iOS键盘弹出（visualViewport API）
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                const loginScreen = document.querySelector('.login-screen');
+                if (loginScreen && !loginScreen.classList.contains('hidden')) {
+                    // 键盘弹出时调整登录页面高度
+                    loginScreen.style.height = `${window.visualViewport.height}px`;
+                }
+            });
+
+            window.visualViewport.addEventListener('scroll', () => {
+                const loginScreen = document.querySelector('.login-screen');
+                if (loginScreen && !loginScreen.classList.contains('hidden')) {
+                    // 保持登录页面在正确位置
+                    loginScreen.style.transform = `translateY(${window.visualViewport.offsetTop}px)`;
+                }
+            });
+        }
+
+        console.log('✅ iOS输入框修复已应用');
+    }
 
     // 显示启动页
     showSplashScreen();

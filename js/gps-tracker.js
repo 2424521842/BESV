@@ -1,6 +1,6 @@
 /**
  * 真实GPS追踪器
- * 使用浏览器 Geolocation API 进行真实位置追踪
+ * 优先使用 Capacitor Geolocation API，降级到浏览器 Geolocation API
  */
 class RealGPSTracker {
     constructor() {
@@ -16,6 +16,10 @@ class RealGPSTracker {
             onDistanceUpdate: null,
             onError: null
         };
+        // 检测是否在 Capacitor 环境中
+        this.isCapacitor = typeof window.Capacitor !== 'undefined' && window.Capacitor.isNativePlatform();
+        this.useNativeGPS = this.isCapacitor;
+        console.log(`[GPS] 运行环境: ${this.isCapacitor ? 'Capacitor 原生' : '浏览器'}`);
     }
 
     /**
@@ -43,6 +47,90 @@ class RealGPSTracker {
         // 设置回调函数
         this.callbacks = { ...this.callbacks, ...callbacks };
 
+        // 尝试使用 Capacitor Geolocation
+        if (this.useNativeGPS) {
+            try {
+                await this.startCapacitorTracking();
+                return;
+            } catch (error) {
+                console.warn('[GPS] Capacitor GPS 启动失败，降级到浏览器 API:', error);
+                this.useNativeGPS = false;
+                // 继续使用浏览器 API
+            }
+        }
+
+        // 使用浏览器 Geolocation API
+        await this.startBrowserTracking();
+    }
+
+    /**
+     * 使用 Capacitor Geolocation 开始追踪
+     */
+    async startCapacitorTracking() {
+        const { Geolocation } = window.Capacitor.Plugins;
+
+        try {
+            // 请求权限
+            const permission = await Geolocation.requestPermissions();
+            console.log('[GPS] Capacitor 权限状态:', permission);
+
+            if (permission.location !== 'granted' && permission.location !== 'prompt') {
+                throw new Error('GPS 定位权限被拒绝，请在设置中允许位置访问');
+            }
+
+            // 先获取一次当前位置
+            const position = await Geolocation.getCurrentPosition({
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            });
+
+            console.log('[GPS] Capacitor 初始位置:', position);
+
+            // 开始持续追踪
+            this.watchId = await Geolocation.watchPosition(
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                },
+                (position, err) => {
+                    if (err) {
+                        this.handlePositionError(err);
+                        return;
+                    }
+                    // 转换 Capacitor 位置格式到标准格式
+                    const standardPosition = {
+                        coords: {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                            speed: position.coords.speed,
+                            heading: position.coords.heading
+                        },
+                        timestamp: position.timestamp
+                    };
+                    this.handlePositionUpdate(standardPosition);
+                }
+            );
+
+            this.isTracking = true;
+            this.startTime = Date.now();
+            console.log('[GPS] Capacitor 开始追踪位置，Watch ID:', this.watchId);
+
+        } catch (error) {
+            console.error('[GPS] Capacitor 启动失败:', error);
+            if (this.callbacks.onError) {
+                this.callbacks.onError(error);
+            }
+            throw error;
+        }
+    }
+
+    /**
+     * 使用浏览器 Geolocation API 开始追踪
+     */
+    async startBrowserTracking() {
         // GPS配置选项
         const options = {
             enableHighAccuracy: true, // 高精度模式
@@ -63,10 +151,10 @@ class RealGPSTracker {
 
             this.isTracking = true;
             this.startTime = Date.now();
-            console.log('[GPS] 开始追踪位置');
+            console.log('[GPS] 浏览器 API 开始追踪位置');
 
         } catch (error) {
-            console.error('[GPS] 启动失败:', error);
+            console.error('[GPS] 浏览器 API 启动失败:', error);
             if (this.callbacks.onError) {
                 this.callbacks.onError(error);
             }
@@ -79,12 +167,20 @@ class RealGPSTracker {
      */
     stopTracking() {
         if (this.watchId !== null) {
-            navigator.geolocation.clearWatch(this.watchId);
+            if (this.useNativeGPS && window.Capacitor) {
+                // 停止 Capacitor Geolocation
+                const { Geolocation } = window.Capacitor.Plugins;
+                Geolocation.clearWatch({ id: this.watchId });
+                console.log('[GPS] Capacitor 停止追踪');
+            } else {
+                // 停止浏览器 Geolocation
+                navigator.geolocation.clearWatch(this.watchId);
+                console.log('[GPS] 浏览器 API 停止追踪');
+            }
             this.watchId = null;
         }
 
         this.isTracking = false;
-        console.log('[GPS] 停止追踪');
 
         return {
             distance: this.totalDistance,

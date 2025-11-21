@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "459596398853",
+    "firebase_url": "https://besv-rideverse-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "besv-rideverse",
+    "storage_bucket": "besv-rideverse.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:459596398853:android:c462af79c969f5dbc3376c",
+        "android_client_info": {
+          "package_name": "com.besv.rideverse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChxTty_GqdZ8aO16QZgq-lwqOrTOqdEVM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

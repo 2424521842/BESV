@@ -1,0 +1,29 @@
+{
+  "appId": "com.besv.rideverse",
+  "appName": "BESV骑行伙伴",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.amap.com",
+      "*.firebase.googleapis.com",
+      "*.firebaseio.com",
+      "*.googleapis.com"
+    ]
+  },
+  "android": {
+    "buildOptions": {}
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#FF4D00",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "Geolocation": {
+      "backgroundLocationUpdates": true,
+      "backgroundLocationIndicator": true
+    }
+  }
+}

@@ -1269,18 +1269,28 @@ body::after {
 }
 
 /* ========== 登录界面 ========== */
+body.login-active {
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
 .login-screen {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
+    height: auto;
     background: radial-gradient(circle at bottom, #1a1a2e 0%, var(--bg-darker) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 9998;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* 登录页背景特效 */
@@ -1313,9 +1323,10 @@ body::after {
 }
 
 .login-container {
-    background: var(--bg-glass);
-    backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    /* iOS PWA兼容性：使用纯色背景替代backdrop-filter */
+    background: rgba(28, 28, 30, 0.98);
+    /* backdrop-filter: blur(30px) saturate(180%); */
+    /* -webkit-backdrop-filter: blur(30px) saturate(180%); */
     border: 2px solid var(--border-primary);
     border-radius: var(--radius-2xl);
     padding: var(--space-10) var(--space-8);
@@ -1325,6 +1336,8 @@ body::after {
     animation: slideInUp var(--duration-slow) var(--ease-out-expo);
     position: relative;
     z-index: 1;
+    margin: auto;
+    flex-shrink: 0;
 }
 
 /* 登录容器光晕 */
@@ -1443,12 +1456,21 @@ body::after {
     padding: 0 16px;
     /* 深色模式：白色文字 */
     color: #FFFFFF;
-    font-size: 15px;
+    font-size: 17px !important;
     font-family: inherit;
     transition: all 0.3s ease;
     box-shadow:
         0 2px 8px rgba(0, 0, 0, 0.3),
         inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    /* iOS PWA模式修复 */
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    user-select: text;
+    -webkit-user-select: text;
+    position: relative;
+    z-index: 10;
 }
 
 .login-input:focus {
@@ -6804,3 +6826,30 @@ body.light-mode .ride-card-stat .stat-value {
 body.light-mode .ride-detail-stat-card {
     background: rgba(0, 0, 0, 0.04);
 }
+
+/* ========== iOS PWA 模式输入框修复 ========== */
+@supports (-webkit-touch-callout: none) {
+    /* iOS设备特定样式 */
+    .login-screen {
+        height: 100vh;
+        height: -webkit-fill-available;
+    }
+
+    .login-container {
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+
+    /* 防止iOS自动缩放 */
+    .login-input {
+        font-size: 16px !important;
+    }
+
+    input[type="tel"],
+    input[type="password"],
+    input[type="text"],
+    input[type="email"] {
+        font-size: 16px !important;
+    }
+}
+

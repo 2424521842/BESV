@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BESV RIDEVERSE</string>
+    <string name="title_activity_main">BESV RIDEVERSE</string>
+    <string name="package_name">com.besv.rideverse</string>
+    <string name="custom_url_scheme">com.besv.rideverse</string>
+</resources>
